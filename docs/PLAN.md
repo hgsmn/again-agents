@@ -84,10 +84,10 @@ GitHub testée avec des fakes. M9 (OpenShell réel) et M10 (déploiement) vienne
   *Acceptation* : tests de chaque endpoint, transition interdite → 409 `invalid_transition`,
   relance depuis `review` sans `feedback` → 422, 404 inter-équipes.
 
-- [ ] **T11 — Agents** (SPEC §5.4)
+- [x] **T11 — Agents** (SPEC §5.4)
   *Acceptation* : tests du calcul de `activity` et du filtre par projet et par visibilité.
 
-- [ ] **T12 — Export OpenAPI et seed de démo**
+- [x] **T12 — Export OpenAPI et seed de démo**
   `backend/scripts/export_openapi.py` ; `backend/scripts/seed_demo.py` : équipe `equipe-demo`, deux projets
   (`portail`, `api-stats`) avec chacun deux dépôts factices, une dizaine de tâches dans des états variés,
   et quelques entrées de mémoire (approuvées et proposées). `make dev` lance le seed s'il n'a jamais tourné.

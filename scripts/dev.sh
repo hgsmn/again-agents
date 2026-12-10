@@ -14,6 +14,10 @@ cleanup() { kill "${pids[@]}" 2>/dev/null || true; }
 trap cleanup EXIT INT TERM
 
 cd "$ROOT/backend"
+# Schema up to date, then demo data (the seed does nothing if equipe-demo already exists).
+uv run alembic upgrade head
+uv run python scripts/seed_demo.py
+
 uv run uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload &
 pids+=($!)
 uv run uvicorn app.memory_main:app --host 0.0.0.0 --port 8001 &

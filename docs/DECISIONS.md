@@ -105,3 +105,8 @@ Applique-les sans attendre de validation ; elles sont faciles à changer ensuite
   `allowed_transitions` (cibles humaines autorisées depuis l'état courant, SPEC §4.2) et `repository_full_name`/`github_issue_url`
   pour que le front n'ait pas à recalculer la machine à états ni les liens. `q` cherche dans titre et description (ILIKE,
   jokers échappés) et accepte `12` / `#12` pour le numéro.
+- **2026-12-10, T11** — Un « agent » (`GET /api/agents`) est la **dernière** exécution d'une tâche en `running` ou `review`,
+  non marquée pour suppression. Une exécution `running` dont la tâche est revenue en `todo`/`needs_decision` (sandbox pas
+  encore supprimée) n'est pas un agent ; une ancienne exécution en échec d'une tâche relancée non plus.
+- **2026-12-10, T12** — `make dev` (`scripts/dev.sh`) applique `alembic upgrade head` puis le seed de démo, qui ne fait rien si
+  l'équipe `equipe-demo` existe (« le seed n'a jamais tourné » = cette équipe est absente).

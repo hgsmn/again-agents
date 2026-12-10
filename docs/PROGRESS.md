@@ -81,3 +81,21 @@
   6 endpoints, recherche avec caractères spéciaux.
 - Décisions : `task_not_editable`, `allowed_transitions` (voir DECISIONS). Commit limité aux fichiers de T10 : le travail
   en cours de T11/T12 et `scripts/overnight.sh` (modifié par l'utilisateur) n'y sont pas inclus.
+
+## 2026-12-10 — T11 Agents
+
+- Fait : `app/domain/agents.py` (`activity_for` + `list_agents`, filtrés par la règle de visibilité), router `GET /api/agents`
+  (`project_id` invisible → 404).
+- Tests : table de calcul de `activity` (14 cas), filtre par projet, visibilité membre / autre équipe / admin, tâche relancée
+  (l'ancienne exécution en échec n'apparaît pas), sandbox marquée pour suppression ignorée.
+
+## 2026-12-10 — T12 Export OpenAPI et seed de démo
+
+- Fait : `backend/scripts/export_openapi.py` (sans base ni réseau, utilisé par `make api-client`), `app/demo_seed.py` +
+  `backend/scripts/seed_demo.py` (équipe `equipe-demo`, projets `portail` et `api-stats`, 2 dépôts chacun, 10 tâches dans
+  les 6 états via `transition()`, 5 entrées de mémoire approuvées/proposées) ; `scripts/dev.sh` applique les migrations
+  puis le seed (sans effet si `equipe-demo` existe déjà).
+- Tests : export JSON contenant `/api/projects/{project_id}/tasks`, seed idempotent, données visibles par l'utilisateur dev.
+- Reste : le seed insère la mémoire sans les garde-fous §10.5 (à brancher en T20) ; les exécutions de démo `running` sont
+  inconnues du `FakeRuntime` : à enregistrer dans le fake en T13/T15, sinon le réconciliateur les passera en `lost`.
+- **Aucun commit** cette session : identité git absente (voir `docs/BLOCKERS.md`). T10 est indexée, T11/T12 non.
