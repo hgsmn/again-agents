@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncEngine
 
+from app.api.errors import install_error_handlers
 from app.auth.jwks import JwksCache
 from app.config import Settings, get_settings
 from app.db.migrate import is_up_to_date
@@ -25,6 +26,7 @@ def create_app(settings: Settings | None = None, engine: AsyncEngine | None = No
         engine = make_engine(settings.database_url.get_secret_value())
 
     app = FastAPI(title="agents-platform", version="0.1.0")
+    install_error_handlers(app)
     app.state.settings = settings
     app.state.engine = engine
     app.state.sessionmaker = make_sessionmaker(engine) if engine is not None else None

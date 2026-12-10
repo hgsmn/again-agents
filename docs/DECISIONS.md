@@ -84,3 +84,10 @@ Applique-les sans attendre de validation ; elles sont faciles à changer ensuite
 - **2026-12-10, T07** — JWT : liste blanche d'algorithmes asymétriques (RS*, PS*, ES256/384) et clés JWKS `RSA`/`EC` uniquement
   (pas de confusion HMAC). Rechargement du JWKS sur `kid` inconnu limité à un toutes les 30 s ; si l'IdP est injoignable à
   l'expiration du cache, les clés précédentes restent utilisées et l'IdP est réinterrogé après 30 s.
+- **2026-12-10, T08** — Mode dev : en plus de `X-Dev-User` et `X-Dev-Groups`, l'en-tête `X-Dev-Admin: true` donne le rôle platform admin
+  (nécessaire pour créer équipes et projets en dev et dans les tests). Ignoré en mode `oidc` ; le mode dev est refusé si `ENV=prod`
+  (le chart devra forcer `ENV=prod`).
+- **2026-12-10, T08** — `teams.oidc_group` est comparé aux groupes de l'utilisateur avec ou sans `/` initial, des deux côtés.
+- **2026-12-10, T08** — Toutes les erreurs de l'API (y compris 401, 404, 422 de validation et `HTTPException`) suivent le format
+  `{"error": {"code", "message"}}` (SPEC §5), via `app/api/errors.py`. Codes : `not_found`, `unauthorized`, `forbidden`, `conflict`,
+  `invalid_transition` (409), `feedback_required` (422), `validation_error` (422).

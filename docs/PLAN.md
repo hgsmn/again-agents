@@ -71,7 +71,7 @@ GitHub testée avec des fakes. M9 (OpenShell réel) et M10 (déploiement) vienne
   *Acceptation* : tests avec une paire de clés RSA générée en test et un JWKS servi par `respx` :
   jeton valide, expiré, mauvais `aud`, mauvais `iss`, `kid` inconnu puis rotation, groupes avec et sans `/`.
 
-- [ ] **T08 — Mode dev et visibilité** (SPEC §3.2–3.3)
+- [x] **T08 — Mode dev et visibilité** (SPEC §3.2–3.3)
   *Acceptation* : tests de la matrice membre / non-membre / platform admin.
 
 ## M3 — API

@@ -56,3 +56,11 @@
 - Tests (`respx`, clés RSA générées) : valide, expiré (+ tolérance 30 s), mauvais `aud`/`iss`, signature forgée, `alg=none`,
   `kid` inconnu, rotation, panne de l'IdP, groupes avec/sans `/`.
 - Reste : fermer le client httpx du JWKS dans un lifespan (avec T15) ; le mode dev se branche en T08.
+
+## 2026-12-10 — T08 Mode dev et visibilité
+
+- Fait : `app/domain/visibility.py` (règle unique : membre du groupe ou platform admin ; requêtes de listes filtrées ; chargeurs
+  qui lèvent `NotFound`), mode dev dans `current_user`, `app/api/deps.py` (session, `VisibleProject`, `VisibleTask`),
+  `app/api/errors.py` (format d'erreur SPEC §5 pour toute l'API).
+- Tests : matrice membre / membre avec `/` / non-membre / sans groupe / admin, au niveau domaine et HTTP ; format des erreurs.
+  Fixtures `app`, `app_client` (session de test partagée), `make_user` (en-têtes du mode dev).

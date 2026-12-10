@@ -10,10 +10,14 @@ import os
 import uuid
 from collections.abc import AsyncIterator
 
+import httpx
 import pytest
+from fastapi import FastAPI
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
+from app.api.deps import get_session
+from app.config import Settings
 from app.db.migrate import upgrade_head
 from app.db.session import make_engine
 
@@ -90,3 +94,29 @@ async def db_session(engine: AsyncEngine) -> AsyncIterator[AsyncSession]:
         finally:
             await session.close()
             await trans.rollback()
+
+
+@pytest.fixture
+def test_settings() -> Settings:
+    return Settings(env="test", auth_mode="dev", database_url=None)
+
+
+@pytest.fixture
+async def app(test_settings: Settings, engine: AsyncEngine, db_session: AsyncSession) -> FastAPI:
+    """Orchestrator app whose requests share the test's rolled-back session."""
+    from app.main import create_app
+
+    application = create_app(test_settings, engine=engine)
+
+    async def _session() -> AsyncIterator[AsyncSession]:
+        yield db_session
+
+    application.dependency_overrides[get_session] = _session
+    return application
+
+
+@pytest.fixture
+async def app_client(app: FastAPI) -> AsyncIterator[httpx.AsyncClient]:
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        yield client

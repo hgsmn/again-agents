@@ -106,3 +106,13 @@ async def make_run(session: AsyncSession, task: Task, **kw: Any) -> Run:
     session.add(run)
     await session.flush()
     return run
+
+
+def make_user(
+    groups: list[str] | None = None, *, admin: bool = False, sub: str = "user-1"
+) -> dict[str, str]:
+    """Dev-mode headers for a user (SPEC §3.2)."""
+    headers = {"X-Dev-User": sub, "X-Dev-Groups": ",".join(groups or [])}
+    if admin:
+        headers["X-Dev-Admin"] = "true"
+    return headers
