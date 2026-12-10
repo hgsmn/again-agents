@@ -98,7 +98,7 @@ async def db_session(engine: AsyncEngine) -> AsyncIterator[AsyncSession]:
 
 @pytest.fixture
 def test_settings() -> Settings:
-    return Settings(env="test", auth_mode="dev", database_url=None)
+    return Settings(env="test", auth_mode="dev", database_url=None, scheduler_enabled=False)
 
 
 @pytest.fixture

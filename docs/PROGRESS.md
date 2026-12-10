@@ -119,3 +119,14 @@
   policy YAML valide, règles git limitées à `/<org>/<repo>.git/`, hôte mémoire, pas de bloc MCPoral sans `mcp_host`,
   entrées dangereuses rejetées, template hors dossier refusé.
 - Reste : construire les contextes depuis la base et les réglages dans le scheduler (T15). Décisions : voir DECISIONS (T14).
+
+## 2026-12-10 — T15 Scheduler et réconciliateur
+
+- Fait : `app/scheduler/service.py` (`Scheduler.schedule_once`, `reconcile_once`, `tick`), `app/scheduler/loop.py` (boucle
+  sous `pg_try_advisory_lock`, `adopt_active_runs` pour le fake), `app/runtime/factory.py`, lifespan dans `app/main.py`,
+  `FakeRuntime.adopt`.
+- Tests (`tests/test_scheduler.py`, schéma dédié car données commitées) : limite 2 sur 5 tâches, spec complète, MCPoral,
+  projets non prêts, échec de `create` et profil absent → `needs_decision`, timeout, `succeeded` sans PR, `lost`,
+  suppression après `review`/`done`/annulation, 4 `schedule_once()` concurrents, relance (tentative 2 + retours),
+  erreurs runtime sans plantage, verrou consultatif, lifespan.
+- Reste : hook PR du fake → webhooks (T17) ; mémoire dans le prompt (T22) ; `OpenShellRuntime` (T29).

@@ -104,7 +104,7 @@ GitHub testée avec des fakes. M9 (OpenShell réel) et M10 (déploiement) vienne
   qui contient `/<org>/<repo>.git/git-receive-pack`, aucun autre dépôt, l'hôte mémoire, et pas de bloc MCPoral
   quand `mcp_host` est vide.
 
-- [ ] **T15 — Scheduler et réconciliateur** (SPEC §6.2)
+- [x] **T15 — Scheduler et réconciliateur** (SPEC §6.2)
   *Acceptation* : tests avec `FakeRuntime` : respect de `max_concurrent_runs` (5 tâches, limite 2 → 2 exécutions) ;
   échec de `create` → `needs_decision` ; timeout ; `succeeded` sans PR → `needs_decision` ; suppression après `done` ;
   deux appels concurrents de `schedule_once()` ne démarrent pas deux fois la même tâche.

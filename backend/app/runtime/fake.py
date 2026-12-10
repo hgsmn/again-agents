@@ -161,6 +161,15 @@ class FakeRuntime:
         )
         self._sandboxes[(workspace, name)] = _Sandbox(spec=spec, state=state)
 
+    def adopt(self, spec: SandboxSpec) -> None:
+        """Resume a run the database believes active (process restart, demo seed): the sandbox
+        is `running` and ends after `run_seconds`, like a freshly created one."""
+        if (spec.workspace, spec.name) in self._sandboxes:
+            return
+        sandbox = _Sandbox(spec=spec, state=SandboxState.RUNNING)
+        self._sandboxes[(spec.workspace, spec.name)] = sandbox
+        sandbox.lifecycle = self._spawn(self._run(sandbox, startup=False))
+
     def fail_next_create(self, message: str = "simulated create failure") -> None:
         self._next_create_error = message
 
@@ -195,9 +204,10 @@ class FakeRuntime:
         if task is not None and task is not asyncio.current_task():
             task.cancel()
 
-    async def _run(self, sandbox: _Sandbox) -> None:
-        await asyncio.sleep(min(1.0, self.run_seconds / 10))
-        sandbox.state = SandboxState.RUNNING
+    async def _run(self, sandbox: _Sandbox, *, startup: bool = True) -> None:
+        if startup:
+            await asyncio.sleep(min(1.0, self.run_seconds / 10))
+            sandbox.state = SandboxState.RUNNING
         await asyncio.sleep(self.run_seconds)
         sandbox.lifecycle = None
         await self._complete(sandbox, None)

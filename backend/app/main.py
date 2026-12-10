@@ -1,6 +1,9 @@
 """Orchestrator FastAPI application (API + background loops)."""
 
+import asyncio
 import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
@@ -14,8 +17,15 @@ from app.db.migrate import is_up_to_date
 from app.db.session import make_engine, make_sessionmaker
 from app.logs import configure_logging
 from app.provisioning.ports import FakeProvisioner, ProjectProvisioner
+from app.runtime.factory import build_runtime
+from app.runtime.fake import FakeRuntime
+from app.runtime.ports import SandboxRuntime
+from app.scheduler.loop import adopt_active_runs, run_scheduler_loop
+from app.scheduler.service import Scheduler
 
 logger = logging.getLogger(__name__)
+
+SHUTDOWN_TIMEOUT_SECONDS = 10
 
 
 def create_app(
@@ -23,6 +33,7 @@ def create_app(
     engine: AsyncEngine | None = None,
     *,
     provisioner: ProjectProvisioner | None = None,
+    runtime: SandboxRuntime | None = None,
 ) -> FastAPI:
     # Settings() raises if the configuration is unsafe (e.g. ENV=prod with AUTH_MODE=dev),
     # so the process refuses to start.
@@ -51,6 +62,42 @@ def create_app(
         if settings.auth_mode == "oidc" and settings.oidc_issuer
         else None
     )
+
+    app.state.runtime = runtime
+
+    @asynccontextmanager
+    async def lifespan(application: FastAPI) -> AsyncIterator[None]:
+        stop = asyncio.Event()
+        loop_task: asyncio.Task[None] | None = None
+        owned_runtime: SandboxRuntime | None = None
+        sessionmaker = application.state.sessionmaker
+        if settings.scheduler_enabled and engine is not None and sessionmaker is not None:
+            if application.state.runtime is None:
+                owned_runtime = application.state.runtime = build_runtime(settings)
+            sandbox_runtime = application.state.runtime
+            if isinstance(sandbox_runtime, FakeRuntime):
+                try:
+                    adopted = await adopt_active_runs(sessionmaker, sandbox_runtime)
+                    logger.info("fake runtime adopted active runs", extra={"count": adopted})
+                except Exception:
+                    logger.warning("could not adopt active runs", exc_info=True)
+            scheduler = Scheduler(sessionmaker, sandbox_runtime, settings)
+            loop_task = asyncio.create_task(
+                run_scheduler_loop(engine, scheduler, settings.scheduler_interval_seconds, stop)
+            )
+        try:
+            yield
+        finally:
+            stop.set()
+            if loop_task is not None:
+                try:
+                    await asyncio.wait_for(loop_task, SHUTDOWN_TIMEOUT_SECONDS)
+                except TimeoutError:  # a runtime call is stuck: wait_for cancelled the loop
+                    logger.warning("scheduler loop cancelled at shutdown")
+            if isinstance(owned_runtime, FakeRuntime):
+                await owned_runtime.aclose()
+
+    app.router.lifespan_context = lifespan
 
     @app.get("/healthz", tags=["health"])
     async def healthz() -> dict[str, str]:

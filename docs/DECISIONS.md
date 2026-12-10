@@ -135,3 +135,22 @@ Applique-les sans attendre de validation ; elles sont faciles à changer ensuite
   et les délimiteurs du prompt y sont neutralisés (`<` → U+2039). Une entrée de mémoire est rendue
   `- [kind] titre (#entrée <id complet>)` (id complet pour `memory_read`). Le serveur MCP de mémoire s'appelle
   `project-memory` et celui de MCPoral `tools` : noms à reprendre dans le runner de l'image d'agent (T19).
+- **2026-12-10, T15** — Concurrence : `schedule_once()` verrouille la ligne projet (`FOR NO KEY UPDATE`) pendant le comptage des
+  exécutions actives, le choix de la tâche (`FOR UPDATE SKIP LOCKED`) et l'insertion du run ; deux appels concurrents ne
+  dépassent donc ni `max_concurrent_runs` ni ne démarrent deux fois une tâche. Ordre des verrous partout : tâche, puis run.
+- **2026-12-10, T15** — Un échec de préparation (profil introuvable, entrée de policy invalide) est traité comme un échec de
+  `create` : run `failed`, tâche `todo → running → needs_decision` (seules transitions système possibles depuis `todo`).
+  Le motif de la transition (qui part vers GitHub par l'outbox) est générique (`sandbox creation failed`…) ; le détail de
+  l'erreur (tronqué à 500 caractères) reste dans `runs.exit_reason` et l'événement `run_ended`.
+- **2026-12-10, T15** — `runs.started_at` est posé à la création de la ligne ; le timeout (profil résolu à la réconciliation,
+  60 min par défaut) s'applique aux états `creating` et `running`. Un run en timeout garde le statut `timeout` (sandbox déjà
+  supprimée) jusqu'à ce que la tâche passe en `review`/`done`/`cancelled`. Suppression : runs marqués (`delete_requested_at`)
+  ou terminés dont la tâche est en `review`/`done`/`cancelled` ; un run encore actif supprimé reçoit un `run_ended`.
+- **2026-12-10, T15** — Variables de sandbox : celles de §6.3 plus `LLM_MODEL` (modèle du profil, non secret). `LLM_BASE_URL =
+  https://<LITELLM_PUBLIC_HOST>` (`localhost` si non défini, cas du dev). Port mémoire de la policy tiré de `MEMORY_PUBLIC_URL`,
+  hôte de `MEMORY_HOST`. Providers `proj-<slug>-llm`, `-memory`, `-mcp` (si MCPoral), `-github`. MCPoral : chemin
+  `/<mcp_profile>/**` si le profil en a un. Mémoire du prompt vide jusqu'à T22.
+- **2026-12-10, T15** — La boucle tourne dans le lifespan de l'orchestrateur si `SCHEDULER_ENABLED` (désactivée dans les fixtures
+  d'API des tests). Verrou consultatif pris sur une connexion AUTOCOMMIT (pas de transaction ouverte en continu) ; arrêt borné
+  à 10 s. `RUNTIME=openshell` lève `NotImplementedError` au démarrage de la boucle jusqu'à T29. En mode fake, les runs actifs
+  en base (redémarrage, seed de démo) sont « adoptés » par le `FakeRuntime` (`adopt`) au lieu de passer en `lost`.
