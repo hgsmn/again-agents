@@ -76,3 +76,8 @@ Applique-les sans attendre de validation ; elles sont faciles à changer ensuite
   (sandbox conservée pour diagnostic).
 - **2026-12-10, T05** — Outbox (hook, détaillé en T16) : `set_label` avec `add`/`remove` (`agent:<état>`, `_` → `-` ; pas de label
   pour `todo`) et commentaire pour `running`, `review` (si `pr_url`) et `needs_decision`.
+- **2026-12-10, T06** — Numéro de tâche = `max(number) + 1` sous verrou `SELECT … FOR UPDATE` de la ligne projet (pas de compteur
+  dédié). Id court = 8 premiers caractères hexadécimaux de l'UUID (32 bits) : collision improbable mais possible au-delà de
+  quelques dizaines de milliers de tâches ; elle se traduirait par une `IntegrityError` (unicité de `branch_name`) à la création.
+- **2026-12-10, T06** — Une nouvelle tâche est placée en fin de colonne `todo` (`position = max + 1`). Les longueurs de titre et de
+  description sont validées par l'API (T10) et par les CHECK en base.

@@ -41,3 +41,10 @@
 - Tests : une transition autorisée par cas (paramétré), toutes les transitions interdites (produit état × état × acteur),
   événements, outbox, feedback, exécutions. Fabriques de test dans `tests/factories.py`.
 - Décision : ajout de `needs_decision → review` (github), exigé par SPEC §7.1 (voir DECISIONS).
+
+## 2026-12-10 — T06 Résolution de profil et nommage
+
+- Fait : `app/domain/profiles.py` (profil du projet, sinon global, sinon `ProfileNotFound`), `app/domain/naming.py`
+  (`agent/task-<id court>`, `t-<id court>-<attempt>` DNS ≤ 50), `app/domain/task_creation.py` (`create_task` : numéro sans trou
+  sous verrou du projet, dépôt du projet obligatoire, position, événement `created`).
+- Tests : unitaires + 20 créations concurrentes dans 20 transactions → numéros 1..20 (le test échoue bien sans le verrou).

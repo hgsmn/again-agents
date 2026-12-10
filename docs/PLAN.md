@@ -59,7 +59,7 @@ GitHub testée avec des fakes. M9 (OpenShell réel) et M10 (déploiement) vienne
   *Acceptation* : un test paramétré par transition autorisée et un test qu'une transition interdite lève
   `InvalidTransition` ; vérification des événements écrits.
 
-- [ ] **T06 — Résolution de profil et nommage**
+- [x] **T06 — Résolution de profil et nommage**
   Résolution du profil par rôle (projet puis global), génération `branch_name` et `sandbox_name` (SPEC §2.5–2.6),
   numérotation par projet sans doublon en concurrence.
   *Acceptation* : tests unitaires, dont création concurrente de 20 tâches → numéros 1..20 sans trou ni doublon.
