@@ -1,6 +1,8 @@
 # Blocages
 
-## 2026-12-10 — Commits impossibles dans la session (environnement, pas une tâche)
+## 2026-12-10 — Commits impossibles dans la session (environnement, pas une tâche) — RÉSOLU
+
+- **Résolu** : identité git configurée, T10, T11 et T12 commitées séparément.
 
 - **Symptôme** : `git commit` échoue avec `Author identity unknown` / `empty ident name`. Aucune identité git
   (`user.name`, `user.email`) n'est configurée dans cette session, alors que les commits T01–T09 en avaient une.

@@ -110,3 +110,9 @@ Applique-les sans attendre de validation ; elles sont faciles à changer ensuite
   encore supprimée) n'est pas un agent ; une ancienne exécution en échec d'une tâche relancée non plus.
 - **2026-12-10, T12** — `make dev` (`scripts/dev.sh`) applique `alembic upgrade head` puis le seed de démo, qui ne fait rien si
   l'équipe `equipe-demo` existe (« le seed n'a jamais tourné » = cette équipe est absente).
+- **2026-12-10, T13** — `FakeRuntime` : le hook PR `opened` est appelé **avant** que la sandbox passe `succeeded` (un vrai agent
+  ouvre sa PR avant de sortir ; sinon le réconciliateur verrait « succeeded sans PR »). Le `merged` (après `FAKE_MERGE_SECONDS`)
+  est indépendant de la sandbox : sa suppression par le réconciliateur (tâche en `review`) ne l'annule pas. Pas de PR si
+  l'issue est `failed` ou si la sandbox est supprimée avant la fin. Le hook reçoit un `FakePrEvent` (action, numéro de PR
+  à partir de 1001, `SandboxSpec` avec `BRANCH_NAME`/`REPO_FULL_NAME` dans `env`) ; une exception du hook est journalisée.
+  `create` d'un nom déjà présent dans le workspace → `SandboxRuntimeError`. `random` = une chance sur deux.

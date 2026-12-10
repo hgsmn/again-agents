@@ -95,7 +95,7 @@ GitHub testée avec des fakes. M9 (OpenShell réel) et M10 (déploiement) vienne
 
 ## M4 — Exécution
 
-- [ ] **T13 — Port `SandboxRuntime` et `FakeRuntime`** (SPEC §6.1)
+- [x] **T13 — Port `SandboxRuntime` et `FakeRuntime`** (SPEC §6.1)
   *Acceptation* : tests du fake (cycle de vie, issue forcée, suppression idempotente, simulation de PR via le hook).
 
 - [ ] **T14 — Prompt et policies** (SPEC §6.3, §6.5)

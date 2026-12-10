@@ -99,3 +99,13 @@
 - Reste : le seed insère la mémoire sans les garde-fous §10.5 (à brancher en T20) ; les exécutions de démo `running` sont
   inconnues du `FakeRuntime` : à enregistrer dans le fake en T13/T15, sinon le réconciliateur les passera en `lost`.
 - **Aucun commit** cette session : identité git absente (voir `docs/BLOCKERS.md`). T10 est indexée, T11/T12 non.
+
+## 2026-12-10 — T13 Port `SandboxRuntime` et `FakeRuntime`
+
+- Fait : `app/runtime/ports.py` (`SandboxSpec`, `SandboxState`, `SandboxRuntime`, `SandboxRuntimeError`, `TERMINAL_STATES`),
+  `app/runtime/fake.py` (cycle `creating → running → succeeded|failed`, `FAKE_OUTCOME=random`, simulation de PR par hook,
+  aides de test `set_state`/`finish`/`register`/`fail_next_create`, `aclose`).
+- Tests : cycle de vie, issue forcée et aléatoire, suppression idempotente, filtre `list`, hook `opened` puis `merged`
+  (y compris après suppression), échec du hook sans effet sur l'exécution.
+- Reste : branchement du runtime dans l'app et enregistrement des exécutions de démo (`register`) en T15 ; hook PR → traitement
+  des webhooks en T17. Le blocage « identité git » est levé (T10–T12 commités).

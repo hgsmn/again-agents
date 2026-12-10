@@ -28,7 +28,7 @@ class Settings(BaseSettings):
     # Sandbox runtime
     runtime: Literal["fake", "openshell"] = "fake"
     fake_run_seconds: float = 20
-    fake_outcome: Literal["succeeded", "failed"] = "succeeded"
+    fake_outcome: Literal["succeeded", "failed", "random"] = "succeeded"
     fake_simulate_pr: bool = True
     fake_merge_seconds: float = 30
     openshell_gateway: str | None = None
