@@ -1,0 +1,50 @@
+# Décisions
+
+## Décisions d'architecture (tranchées)
+
+| # | Décision | Raison |
+| --- | --- | --- |
+| D1 | OpenShell comme runtime et frontière de sécurité de chaque agent | Policies centralisées, credentials jamais visibles par l'agent |
+| D2 | LiteLLM comme seule destination LLM, MCPoral comme seule destination MCP | Quotas, audit, choix des modèles en un point |
+| D3 | Orchestrateur maison (FastAPI + Postgres), pas de produit tiers | Aucun orchestrateur existant ne s'intègre à OpenShell |
+| D4 | Un workspace OpenShell par équipe, plusieurs projets par équipe | Simplicité ; un workspace par projet seulement pour les projets sensibles |
+| D5 | Une tâche = un dépôt ; les changements multi-dépôts se découpent en cartes liées | Droits et PR simples |
+| D6 | Credentials par projet : clé LiteLLM, jeton MCPoral, GitHub App limitée aux dépôts du projet | Cloisonnement entre projets, suivi des coûts |
+| D7 | L'agent ne rappelle pas l'orchestrateur en V1 ; suivi par statut de sandbox + webhooks GitHub (branche `agent/task-<id>`). Seul le service de mémoire, séparé de l'API, est joignable depuis les sandboxes | L'API de l'orchestrateur reste hors de portée des agents |
+| D8 | Front : fork du vite-insee-starter, OIDC par oidc-spa, jeton Bearer, filtrage côté API | Standard interne, OIDC déjà intégré |
+| D9 | Polling (react-query, 3 s) au lieu du temps réel | Les tâches durent des minutes ; plus simple |
+| D10 | GitHub crée les tâches (label `agent`), le kanban porte l'exécution ; un sens d'écriture par champ | Pas de conflit de synchronisation |
+| D11 | Seul un utilisateur avec droit d'écriture sur le dépôt peut déclencher un agent via label | Le contenu d'issue est une entrée non fiable |
+| D12 | Toute dépendance externe derrière un port avec fake, fake par défaut en dev et test | Développement et tests sans infrastructure |
+| D13 | Un seul processus scheduler actif via verrou consultatif Postgres | Évite les doubles démarrages sans composant en plus |
+| D14 | Pas de zero trust en V1 (SPIFFE, mTLS) | Reporté en V2 |
+| D15 | Mémoire partagée par projet : service MCP interne sur PostgreSQL, recherche plein texte, contrat stable derrière un port | Pas de nouvelle brique ; OpenViking évalué en V2 comme moteur du même contrat |
+| D16 | Les entrées écrites par un agent restent `proposed` tant qu'un humain ne les approuve pas ; seules les `approved` vont dans les prompts ; épisodes auto-approuvés à la fusion d'une PR | Limiter l'empoisonnement de la mémoire par injection de prompt |
+| D17 | Développement sur Onyxia sans Docker : PostgreSQL via CloudNativePG dans le namespace, schéma jetable par session de test, images construites en CI | Environnement de dev standard de l'équipe |
+| D18 | MCPoral non prioritaire : optionnel partout, absent par défaut | Peu d'outils exposés, la plateforme doit fonctionner sans |
+
+## Valeurs par défaut pour les points ouverts
+
+Applique-les sans attendre de validation ; elles sont faciles à changer ensuite.
+
+| Point ouvert | Valeur retenue en attendant |
+| --- | --- |
+| API de MCPoral | Port + fake uniquement, désactivé par défaut (`MCPORAL_URL` vide) |
+| SDK OpenShell vs CLI | SDK Python si son API couvre création, état, suppression, providers et policies ; sinon CLI `openshell` |
+| Une ou deux GitHub Apps | Une seule app en V1 ; le jeton de sandbox est restreint par le champ `permissions` du provider |
+| Agent dans l'image | Claude Code CLI en mode non interactif ; la commande est dans le profil, donc remplaçable |
+| Modèle par défaut | `default` (alias à définir dans LiteLLM) |
+| Budget LLM par projet | `PROJECT_LLM_BUDGET=100` (unité LiteLLM, USD) |
+| Concurrence par projet | 3 exécutions simultanées |
+| Timeout d'une exécution | 60 minutes |
+| Rôle platform admin | `agents-platform-admin` dans `realm_access.roles` |
+| Claim des groupes | `groups`, avec ou sans `/` initial |
+| Label déclencheur | `agent` |
+| Personnages de la vue jeu | Mineurs originaux en formes géométriques, une couleur par rôle |
+| Nom du cluster CNPG de dev | Release Helm `agents-pg` ; nom exact du Cluster et du Secret lus dans la sortie du chart |
+| Expiration des épisodes | 180 jours |
+| Entrées de mémoire injectées dans le prompt | 5 |
+
+## Décisions prises pendant le dev
+
+<!-- Claude Code : ajoute ici chaque choix non couvert par la spec, avec la date, la tâche et la raison. -->
