@@ -81,3 +81,6 @@ Applique-les sans attendre de validation ; elles sont faciles à changer ensuite
   quelques dizaines de milliers de tâches ; elle se traduirait par une `IntegrityError` (unicité de `branch_name`) à la création.
 - **2026-12-10, T06** — Une nouvelle tâche est placée en fin de colonne `todo` (`position = max + 1`). Les longueurs de titre et de
   description sont validées par l'API (T10) et par les CHECK en base.
+- **2026-12-10, T07** — JWT : liste blanche d'algorithmes asymétriques (RS*, PS*, ES256/384) et clés JWKS `RSA`/`EC` uniquement
+  (pas de confusion HMAC). Rechargement du JWKS sur `kid` inconnu limité à un toutes les 30 s ; si l'IdP est injoignable à
+  l'expiration du cache, les clés précédentes restent utilisées et l'IdP est réinterrogé après 30 s.

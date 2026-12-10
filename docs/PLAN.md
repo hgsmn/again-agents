@@ -66,7 +66,7 @@ GitHub testée avec des fakes. M9 (OpenShell réel) et M10 (déploiement) vienne
 
 ## M2 — Authentification et visibilité
 
-- [ ] **T07 — Validation JWT** (SPEC §3.1)
+- [x] **T07 — Validation JWT** (SPEC §3.1)
   Dépendance `current_user`, JWKS avec cache et rechargement sur `kid` inconnu, claims imbriqués (`realm_access.roles`).
   *Acceptation* : tests avec une paire de clés RSA générée en test et un JWKS servi par `respx` :
   jeton valide, expiré, mauvais `aud`, mauvais `iss`, `kid` inconnu puis rotation, groupes avec et sans `/`.

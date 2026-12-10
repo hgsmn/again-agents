@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncEngine
 
+from app.auth.jwks import JwksCache
 from app.config import Settings, get_settings
 from app.db.migrate import is_up_to_date
 from app.db.session import make_engine, make_sessionmaker
@@ -27,6 +28,11 @@ def create_app(settings: Settings | None = None, engine: AsyncEngine | None = No
     app.state.settings = settings
     app.state.engine = engine
     app.state.sessionmaker = make_sessionmaker(engine) if engine is not None else None
+    app.state.jwks = (
+        JwksCache(settings.oidc_issuer)
+        if settings.auth_mode == "oidc" and settings.oidc_issuer
+        else None
+    )
 
     @app.get("/healthz", tags=["health"])
     async def healthz() -> dict[str, str]:

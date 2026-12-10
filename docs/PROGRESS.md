@@ -48,3 +48,11 @@
   (`agent/task-<id court>`, `t-<id court>-<attempt>` DNS ≤ 50), `app/domain/task_creation.py` (`create_task` : numéro sans trou
   sous verrou du projet, dépôt du projet obligatoire, position, événement `created`).
 - Tests : unitaires + 20 créations concurrentes dans 20 transactions → numéros 1..20 (le test échoue bien sans le verrou).
+
+## 2026-12-10 — T07 Validation JWT
+
+- Fait : `app/auth/` (`CurrentUser`, `JwksCache` avec découverte, cache 10 min, rechargement sur `kid` inconnu, `validate_token`,
+  claims imbriqués configurables, dépendance `current_user` → 401 + `WWW-Authenticate: Bearer`). JWKS créé par `create_app` en mode oidc.
+- Tests (`respx`, clés RSA générées) : valide, expiré (+ tolérance 30 s), mauvais `aud`/`iss`, signature forgée, `alg=none`,
+  `kid` inconnu, rotation, panne de l'IdP, groupes avec/sans `/`.
+- Reste : fermer le client httpx du JWKS dans un lifespan (avec T15) ; le mode dev se branche en T08.
