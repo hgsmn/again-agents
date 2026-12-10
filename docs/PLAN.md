@@ -111,7 +111,7 @@ GitHub testée avec des fakes. M9 (OpenShell réel) et M10 (déploiement) vienne
 
 ## M5 — GitHub
 
-- [ ] **T16 — Outbox et client GitHub** (SPEC §7.2–7.3)
+- [x] **T16 — Outbox et client GitHub** (SPEC §7.2–7.3)
   *Acceptation* : tests `respx` (JWT d'application signé, cache et renouvellement du jeton d'installation) ;
   tests du worker (succès, retry, échec définitif).
 

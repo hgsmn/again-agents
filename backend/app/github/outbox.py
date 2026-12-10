@@ -1,6 +1,6 @@
 """GitHub outbox: rows written in the same transaction as a task transition (SPEC §7.3).
 
-The worker that pushes them to GitHub comes with T16; this module only enqueues.
+This module only enqueues; `app.github.worker` pushes the rows to GitHub.
 """
 
 from __future__ import annotations

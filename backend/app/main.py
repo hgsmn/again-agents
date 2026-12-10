@@ -15,6 +15,9 @@ from app.auth.jwks import JwksCache
 from app.config import Settings, get_settings
 from app.db.migrate import is_up_to_date
 from app.db.session import make_engine, make_sessionmaker
+from app.github.factory import build_github_client
+from app.github.ports import GitHubClient
+from app.github.worker import OUTBOX_INTERVAL_SECONDS, OutboxWorker, run_outbox_loop
 from app.logs import configure_logging
 from app.provisioning.ports import FakeProvisioner, ProjectProvisioner
 from app.runtime.factory import build_runtime
@@ -34,6 +37,7 @@ def create_app(
     *,
     provisioner: ProjectProvisioner | None = None,
     runtime: SandboxRuntime | None = None,
+    github: GitHubClient | None = None,
 ) -> FastAPI:
     # Settings() raises if the configuration is unsafe (e.g. ENV=prod with AUTH_MODE=dev),
     # so the process refuses to start.
@@ -64,12 +68,18 @@ def create_app(
     )
 
     app.state.runtime = runtime
+    # Built in the lifespan when not injected (GITHUB_MODE=app needs its settings to be valid).
+    app.state.github = github
 
     @asynccontextmanager
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         stop = asyncio.Event()
         loop_task: asyncio.Task[None] | None = None
+        outbox_task: asyncio.Task[None] | None = None
         owned_runtime: SandboxRuntime | None = None
+        owned_github: GitHubClient | None = None
+        if application.state.github is None:
+            owned_github = application.state.github = build_github_client(settings)
         sessionmaker = application.state.sessionmaker
         if settings.scheduler_enabled and engine is not None and sessionmaker is not None:
             if application.state.runtime is None:
@@ -85,15 +95,24 @@ def create_app(
             loop_task = asyncio.create_task(
                 run_scheduler_loop(engine, scheduler, settings.scheduler_interval_seconds, stop)
             )
+            # Rows are locked with SKIP LOCKED: the outbox worker runs in every replica.
+            worker = OutboxWorker(sessionmaker, application.state.github)
+            outbox_task = asyncio.create_task(
+                run_outbox_loop(worker, OUTBOX_INTERVAL_SECONDS, stop)
+            )
         try:
             yield
         finally:
             stop.set()
-            if loop_task is not None:
+            for name, task in (("scheduler", loop_task), ("github outbox", outbox_task)):
+                if task is None:
+                    continue
                 try:
-                    await asyncio.wait_for(loop_task, SHUTDOWN_TIMEOUT_SECONDS)
-                except TimeoutError:  # a runtime call is stuck: wait_for cancelled the loop
-                    logger.warning("scheduler loop cancelled at shutdown")
+                    await asyncio.wait_for(task, SHUTDOWN_TIMEOUT_SECONDS)
+                except TimeoutError:  # a call is stuck: wait_for cancelled the loop
+                    logger.warning("background loop cancelled at shutdown", extra={"loop": name})
+            if owned_github is not None:
+                await owned_github.aclose()
             if isinstance(owned_runtime, FakeRuntime):
                 await owned_runtime.aclose()
 

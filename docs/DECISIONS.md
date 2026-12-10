@@ -154,3 +154,17 @@ Applique-les sans attendre de validation ; elles sont faciles à changer ensuite
   d'API des tests). Verrou consultatif pris sur une connexion AUTOCOMMIT (pas de transaction ouverte en continu) ; arrêt borné
   à 10 s. `RUNTIME=openshell` lève `NotImplementedError` au démarrage de la boucle jusqu'à T29. En mode fake, les runs actifs
   en base (redémarrage, seed de démo) sont « adoptés » par le `FakeRuntime` (`adopt`) au lieu de passer en `lost`.
+- **2026-12-10, T16** — Client GitHub App : l'installation est retrouvée par dépôt (`GET /repos/{repo}/installation`, mise en
+  cache) plutôt que par `projects.github_installation_id`, pour que le port reste « par dépôt » (SPEC §7.2). Jeton
+  d'installation en cache par installation, renouvelé à moins de 5 min de l'expiration ou après un 401. Classement des
+  erreurs : 401, 408, 429, 5xx, erreurs réseau et 403 de limite de débit (`X-RateLimit-Remaining: 0` ou `Retry-After`)
+  sont retentés ; les autres 4xx (403 de droit manquant, 404, 422) font échouer la ligne d'outbox immédiatement.
+  `remove_label` et `get_permission` traitent un 404 comme « absent » / `none`. `GITHUB_APP_PRIVATE_KEY` accepte des `\n` littéraux.
+- **2026-12-10, T16** — Worker d'outbox : une ligne par transaction (`FOR UPDATE SKIP LOCKED`), donc plusieurs réplicas
+  possibles ; il tourne avec la boucle du scheduler (même condition `SCHEDULER_ENABLED`) mais hors du verrou consultatif.
+  Ordre garanti par tâche : une ligne attend qu'aucune ligne plus ancienne de la même tâche ne soit `pending` ; l'ordre est
+  donné par une colonne identity `github_outbox.seq` (migration 0003) et non par `created_at` (horloges des réplicas).
+  Backoff 5 s × 2^(n−1) plafonné à 1 h, 10 essais. Livraison « au moins une fois » : l'appel HTTP se fait dans la
+  transaction, un commit raté après l'appel peut doubler un commentaire. Échec définitif → `failed` + événement
+  `github_synced` (`data.status = "failed"`, action, erreur) ; les succès n'écrivent pas d'événement (bruit dans
+  l'historique). Les lignes déjà en file partent même si `github_sync_enabled` est désactivé ensuite.

@@ -130,3 +130,13 @@
   suppression après `review`/`done`/annulation, 4 `schedule_once()` concurrents, relance (tentative 2 + retours),
   erreurs runtime sans plantage, verrou consultatif, lifespan.
 - Reste : hook PR du fake → webhooks (T17) ; mémoire dans le prompt (T22) ; `OpenShellRuntime` (T29).
+
+## 2026-12-10 — T16 Outbox et client GitHub
+
+- Fait : port `app/github/ports.py` (`GitHubClient`, `GitHubError.retryable`, validation repo/login), fake en mémoire
+  (`app/github/fake.py`), client httpx `app/github/app_client.py` (JWT RS256, installation par dépôt, cache du jeton),
+  `app/github/factory.py`, worker `app/github/worker.py` (backoff, échec définitif, ordre par tâche via `seq`,
+  migration 0003) lancé dans le lifespan ; `app.state.github` prêt pour les webhooks.
+- Tests : `test_github_client.py` (respx : JWT signé, cache et renouvellement, 401, classement des erreurs, chemins
+  refusés), `test_outbox_worker.py` (succès, retry, échec définitif, erreur non retentable, ordre, concurrence, boucle).
+- Reste : webhooks entrants et scénario complet (T17). Décisions : voir DECISIONS (T16).

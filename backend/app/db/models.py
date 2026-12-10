@@ -18,6 +18,7 @@ from sqlalchemy import (
     Enum,
     Float,
     ForeignKey,
+    Identity,
     Index,
     Integer,
     String,
@@ -257,9 +258,14 @@ class TaskEvent(CommonColumns, Base):
 
 class GithubOutbox(CommonColumns, Base):
     __tablename__ = "github_outbox"
-    __table_args__ = (Index("ix_github_outbox_pending", "status", "next_attempt_at"),)
+    __table_args__ = (
+        Index("ix_github_outbox_pending", "status", "next_attempt_at"),
+        Index("ix_github_outbox_task_id_seq", "task_id", "seq"),
+    )
 
     task_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("tasks.id"), index=True)
+    # Insertion order (rows of a task are sent in this order), independent of replica clocks.
+    seq: Mapped[int] = mapped_column(BigInteger, Identity(always=False))
     action: Mapped[OutboxAction] = mapped_column(_enum(OutboxAction, "outbox_action"))
     payload: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict, server_default="{}")
     status: Mapped[OutboxStatus] = mapped_column(
