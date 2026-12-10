@@ -76,7 +76,7 @@ GitHub testée avec des fakes. M9 (OpenShell réel) et M10 (déploiement) vienne
 
 ## M3 — API
 
-- [ ] **T09 — `/api/me`, équipes, projets** (SPEC §5.1–5.2)
+- [x] **T09 — `/api/me`, équipes, projets** (SPEC §5.1–5.2)
   Le provisioning est appelé via un port injecté (fake qui passe le projet en `ready` immédiatement ; vrai service en T18).
   *Acceptation* : tests de chaque endpoint, dont 404 pour une autre équipe et 403 pour la création par un non-admin.
 

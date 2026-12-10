@@ -64,3 +64,10 @@
   `app/api/errors.py` (format d'erreur SPEC §5 pour toute l'API).
 - Tests : matrice membre / membre avec `/` / non-membre / sans groupe / admin, au niveau domaine et HTTP ; format des erreurs.
   Fixtures `app`, `app_client` (session de test partagée), `make_user` (en-têtes du mode dev).
+
+## 2026-12-10 — T09 /api/me, équipes, projets
+
+- Fait : routers `app/api/me.py` (`/api/me`, `/api/teams`) et `app/api/projects.py` (liste avec compteurs par état, création
+  admin + provisioning via port, détail, PATCH admin, ajout de dépôt) ; logique dans `app/domain/projects.py` ; port
+  `ProjectProvisioner` + `FakeProvisioner` ; OpenAPI sur `/api/openapi.json`.
+- Tests : chaque endpoint, 404 pour une autre équipe, 403 pour un non-admin, 409 (doublons), 422 (validation).

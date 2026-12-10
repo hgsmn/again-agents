@@ -91,3 +91,12 @@ Applique-les sans attendre de validation ; elles sont faciles à changer ensuite
 - **2026-12-10, T08** — Toutes les erreurs de l'API (y compris 401, 404, 422 de validation et `HTTPException`) suivent le format
   `{"error": {"code", "message"}}` (SPEC §5), via `app/api/errors.py`. Codes : `not_found`, `unauthorized`, `forbidden`, `conflict`,
   `invalid_transition` (409), `feedback_required` (422), `validation_error` (422).
+- **2026-12-10, T09** — `repositories.github_repo_id = 0` quand un dépôt est déclaré par son nom (`"org/repo"`) : l'id GitHub est
+  inconnu à la création. Toute recherche par `github_repo_id` (webhooks T17) doit ignorer 0 et se rabattre sur `full_name`
+  (insensible à la casse), puis renseigner l'id.
+- **2026-12-10, T09** — Port `ProjectProvisioner.start(session, project)` appelé après le commit du projet en `pending` ; le fake
+  passe le projet en `ready` dans la requête. Le vrai service (T18) lancera le travail en arrière-plan avec sa propre session et
+  passera le projet en `error` en cas d'échec.
+- **2026-12-10, T09** — `oidc_group` est stocké normalisé (sans `/` initial) à la création d'équipe. Les violations d'unicité en
+  concurrence (`IntegrityError`) donnent 409 `conflict`. `/api/openapi.json` et `/api/docs` sont servis sans authentification
+  (nécessaire à Orval ; ne contiennent aucune donnée).

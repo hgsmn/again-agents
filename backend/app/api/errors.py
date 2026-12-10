@@ -9,6 +9,7 @@ from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
+from sqlalchemy.exc import IntegrityError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.domain.tasks import FeedbackRequired, InvalidTransition
@@ -81,6 +82,11 @@ async def _feedback_required(request: Request, exc: Exception) -> JSONResponse:
     return error_response(status.HTTP_422_UNPROCESSABLE_CONTENT, "feedback_required", str(exc))
 
 
+async def _integrity_error(request: Request, exc: Exception) -> JSONResponse:
+    # Uniqueness races (check-then-insert) end up here: report a conflict, never a 500.
+    return error_response(status.HTTP_409_CONFLICT, "conflict", "resource already exists")
+
+
 async def _http_exception(request: Request, exc: Exception) -> JSONResponse:
     assert isinstance(exc, StarletteHTTPException)
     code = _HTTP_CODES.get(exc.status_code, "error")
@@ -100,6 +106,9 @@ async def _validation(request: Request, exc: Exception) -> JSONResponse:
 
 
 ERROR_RESPONSES: dict[int | str, dict[str, Any]] = {
+    401: {"model": ErrorResponse, "description": "Not authenticated"},
+    403: {"model": ErrorResponse, "description": "Not allowed (platform admin only)"},
+    409: {"model": ErrorResponse, "description": "Conflict"},
     404: {"model": ErrorResponse, "description": "Not found or not visible"},
     422: {"model": ErrorResponse, "description": "Validation error"},
 }
@@ -111,5 +120,6 @@ def install_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(NotFound, _not_found)
     app.add_exception_handler(InvalidTransition, _invalid_transition)
     app.add_exception_handler(FeedbackRequired, _feedback_required)
+    app.add_exception_handler(IntegrityError, _integrity_error)
     app.add_exception_handler(StarletteHTTPException, _http_exception)
     app.add_exception_handler(RequestValidationError, _validation)
