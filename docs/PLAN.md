@@ -32,7 +32,7 @@ GitHub testée avec des fakes. M9 (OpenShell réel) et M10 (déploiement) vienne
   *Acceptation* : `make setup && make lint && make test` passent ; un test appelle `/healthz` → 200 ;
   `make db-up` a créé le cluster (ou le blocage est documenté).
 
-- [ ] **T02 — Configuration et logs**
+- [x] **T02 — Configuration et logs**
   `app/config.py` (pydantic-settings, toutes les variables de SPEC §9), refus de démarrer si
   `ENV=prod` et `AUTH_MODE=dev`. Logs JSON.
   *Acceptation* : tests de config (valeurs par défaut, garde-fou prod).

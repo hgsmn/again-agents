@@ -9,3 +9,11 @@
   `make test` et `make dev` calculent `DATABASE_URL`/`TEST_DATABASE_URL` depuis le Secret si elles sont absentes.
 - Outils : Python système = 3.14 ; Python 3.12 installé par `uv python install 3.12` (géré par uv). Node 22, helm 4, kubectl présents.
 - Reste : rien pour T01. Les cibles `api-client`, `helm-check`, `dev-deploy` attendent les fichiers des tâches T12, T32, T33.
+
+## 2026-12-10 — T02 Configuration et logs
+
+- Fait : `app/config.py` (pydantic-settings, toutes les variables de SPEC §9, `CORS_ORIGINS` séparées par virgules),
+  refus de démarrer si `ENV=prod` et `AUTH_MODE=dev` (validation au chargement des Settings, appelée par `create_app`).
+  `app/logs.py` : formatter JSON, `log_context(task_id=…, project_id=…)` via contextvars, handler idempotent.
+- Décision : les URL de base et tous les secrets sont des `SecretStr` (jamais dans `repr`/logs) — testé.
+- Reste : rien.
