@@ -64,3 +64,15 @@ Applique-les sans attendre de validation ; elles sont faciles à changer ensuite
   (SPEC §4.2) que le réconciliateur consomme. Index unique partiel garantissant une seule exécution `creating|running` par tâche.
 - **2026-12-10, T04** — `tasks.branch_name` unique (retrouver la tâche depuis la branche d'une PR sans ambiguïté). L'appartenance
   du dépôt au projet (`tasks.repository_id`) est vérifiée dans le domaine (T10), pas par une FK composite.
+- **2026-12-10, T05** — Incohérence SPEC §4.2 / §7.1 : §7.1 fait passer en `review` une tâche `needs_decision` quand une PR est
+  ouverte ou rouverte sur sa branche, transition absente du tableau §4.2. Ajoutée : `needs_decision → review` (acteur github).
+- **2026-12-10, T05** — `transition()` vérifie aussi le type d'acteur (system / github / human) du tableau §4.2 : un humain ne peut
+  pas déclencher `todo → running`, etc. Les appelants verrouillent la tâche (`FOR UPDATE`) avant d'appeler `transition()`.
+- **2026-12-10, T05** — Relance vers `todo` : `feedback` est remplacé par la nouvelle consigne ; depuis `needs_decision` sans
+  consigne, l'ancienne est effacée (évite de rejouer une consigne périmée).
+- **2026-12-10, T05** — Vers `done`/`cancelled`, toutes les exécutions non supprimées sont marquées (`delete_requested_at`),
+  pas seulement l'active : une exécution terminée garde sa sandbox jusqu'à suppression. `running → needs_decision` par github
+  (label retiré) marque l'exécution active pour arrêter l'agent ; un échec détecté par le système ne marque rien
+  (sandbox conservée pour diagnostic).
+- **2026-12-10, T05** — Outbox (hook, détaillé en T16) : `set_label` avec `add`/`remove` (`agent:<état>`, `_` → `-` ; pas de label
+  pour `todo`) et commentaire pour `running`, `review` (si `pr_url`) et `needs_decision`.

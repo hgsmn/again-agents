@@ -33,3 +33,11 @@
   chaque test dans une transaction annulée. Test upgrade/downgrade sur un schéma vide, colonne tsvector, `/readyz`.
   `alembic check` : aucune dérive modèles ↔ migrations. Aucun schéma `test_` restant après `make test` (vérifié avec psql).
 - Reste : lifespan pour fermer l'engine (avec les boucles du scheduler, T15) ; format des tags vérifié par les garde-fous (T20).
+
+## 2026-12-10 — T05 Machine à états
+
+- Fait : `app/domain/tasks.py` (`transition()`, table `TRANSITIONS` avec acteurs, `InvalidTransition` code `invalid_transition`,
+  `FeedbackRequired`, `allowed_targets`), hook d'outbox `app/github/outbox.py`, marquage des exécutions pour suppression.
+- Tests : une transition autorisée par cas (paramétré), toutes les transitions interdites (produit état × état × acteur),
+  événements, outbox, feedback, exécutions. Fabriques de test dans `tests/factories.py`.
+- Décision : ajout de `needs_decision → review` (github), exigé par SPEC §7.1 (voir DECISIONS).

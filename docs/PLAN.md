@@ -53,7 +53,7 @@ GitHub testée avec des fakes. M9 (OpenShell réel) et M10 (déploiement) vienne
   *Acceptation* : test qui applique les migrations sur un schéma vide puis vérifie le profil `worker` ;
   `/readyz` → 200 quand la base est à jour ; aucun schéma `test_` ne reste après `make test`.
 
-- [ ] **T05 — Machine à états** (SPEC §4)
+- [x] **T05 — Machine à états** (SPEC §4)
   `domain/tasks.py` : `transition(session, task, to, actor, feedback=None)` avec la table des transitions,
   écriture des `task_events`, des lignes d'outbox (contenu détaillé en T16, ici un hook), effets sur `runs`.
   *Acceptation* : un test paramétré par transition autorisée et un test qu'une transition interdite lève
