@@ -56,3 +56,11 @@ Applique-les sans attendre de validation ; elles sont faciles à changer ensuite
   `make lint` lui-même, qui lancerait aussi `npm run lint` dans un job sans Node. Un test (`tests/test_ci_workflow.py`)
   vérifie que ces commandes restent identiques à celles du Makefile. Le job front est conditionné à la présence de
   `frontend/package.json` (vert tant que le front n'existe pas). Au fork du starter (T23), générer un `package-lock.json`.
+- **2026-12-10, T04** — Enums de SPEC §2 stockés en `varchar` + contrainte CHECK (SQLAlchemy `Enum(native_enum=False)`) plutôt
+  qu'en enums PostgreSQL natifs. Raison : migrations plus simples (ajout de valeur sans `ALTER TYPE`).
+- **2026-12-10, T04** — Colonne générée `memory_entries.search` : `array_to_string` n'étant que STABLE, la migration crée une
+  fonction SQL IMMUTABLE `memory_tags_text(text[])` utilisée dans l'expression.
+- **2026-12-10, T04** — Colonne ajoutée `runs.delete_requested_at` (timestamptz) : matérialise « marquer l'exécution pour suppression »
+  (SPEC §4.2) que le réconciliateur consomme. Index unique partiel garantissant une seule exécution `creating|running` par tâche.
+- **2026-12-10, T04** — `tasks.branch_name` unique (retrouver la tâche depuis la branche d'une PR sans ambiguïté). L'appartenance
+  du dépôt au projet (`tasks.repository_id`) est vérifiée dans le domaine (T10), pas par une FK composite.

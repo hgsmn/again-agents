@@ -23,3 +23,13 @@
 - Fait : `.github/workflows/ci.yml` (job backend avec service `postgres:16`, `uv sync --frozen`, lint, `make test` ;
   job front npm ci/lint/vitest/build, conditionné à l'existence de `frontend/`). Test de cohérence CI ↔ Makefile.
 - Reste : le job front deviendra actif à T23 (prévoir `package-lock.json`).
+
+## 2026-12-10 — T04 Modèles, migrations et fixture de test
+
+- Fait : modèles SQLAlchemy de toutes les tables de SPEC §2 (`app/db/models.py`), Alembic (`backend/alembic.ini`,
+  `app/db/migrations`, révisions `0001` schéma initial et `0002` seed du profil global `worker`), `app/db/migrate.py`
+  (upgrade programmatique, vérification « à jour »), `/readyz` (200 si migrations à jour, 503 sinon).
+- Tests : fixture de session qui crée `test_<uuid court>`, applique les migrations (search_path), le supprime en fin de session ;
+  chaque test dans une transaction annulée. Test upgrade/downgrade sur un schéma vide, colonne tsvector, `/readyz`.
+  `alembic check` : aucune dérive modèles ↔ migrations. Aucun schéma `test_` restant après `make test` (vérifié avec psql).
+- Reste : lifespan pour fermer l'engine (avec les boucles du scheduler, T15) ; format des tags vérifié par les garde-fous (T20).

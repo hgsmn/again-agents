@@ -44,7 +44,7 @@ GitHub testée avec des fakes. M9 (OpenShell réel) et M10 (déploiement) vienne
 
 ## M1 — Base de données et domaine
 
-- [ ] **T04 — Modèles, migrations et fixture de test** (SPEC §2)
+- [x] **T04 — Modèles, migrations et fixture de test** (SPEC §2)
   Modèles SQLAlchemy de toutes les tables (dont `memory_entries` avec la colonne `tsvector` générée et son index GIN,
   et `memory_tokens`), migration Alembic initiale, migration de seed du profil global `worker`.
   Fixture de session pytest : crée un schéma `test_<uuid court>` dans `TEST_DATABASE_URL`, y applique les migrations
