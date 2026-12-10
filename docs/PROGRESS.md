@@ -109,3 +109,13 @@
   (y compris après suppression), échec du hook sans effet sur l'exécution.
 - Reste : branchement du runtime dans l'app et enregistrement des exécutions de démo (`register`) en T15 ; hook PR → traitement
   des webhooks en T17. Le blocage « identité git » est levé (T10–T12 commités).
+
+## 2026-12-10 — T14 Prompt et policies
+
+- Fait : `app/prompts/task.md.j2` + `app/prompts/render.py` (`TaskPromptContext`, `render_task_prompt`, bloc
+  `<project-memory>` toujours présent, entrées `approved` seulement) ; `policies/worker.yaml.j2` +
+  `app/runtime/policy.py` (`PolicyContext` validé, `render_policy` qui vérifie le YAML produit).
+- Tests : prompt avec/sans issue, avec retours, avec/sans MCPoral, mémoire vide ou non, délimiteurs non contournables ;
+  policy YAML valide, règles git limitées à `/<org>/<repo>.git/`, hôte mémoire, pas de bloc MCPoral sans `mcp_host`,
+  entrées dangereuses rejetées, template hors dossier refusé.
+- Reste : construire les contextes depuis la base et les réglages dans le scheduler (T15). Décisions : voir DECISIONS (T14).

@@ -98,7 +98,7 @@ GitHub testée avec des fakes. M9 (OpenShell réel) et M10 (déploiement) vienne
 - [x] **T13 — Port `SandboxRuntime` et `FakeRuntime`** (SPEC §6.1)
   *Acceptation* : tests du fake (cycle de vie, issue forcée, suppression idempotente, simulation de PR via le hook).
 
-- [ ] **T14 — Prompt et policies** (SPEC §6.3, §6.5)
+- [x] **T14 — Prompt et policies** (SPEC §6.3, §6.5)
   `app/prompts/task.md.j2` (avec le bloc `<project-memory>` vide si aucune entrée), `policies/worker.yaml.j2`.
   *Acceptation* : tests de rendu (avec et sans issue, avec retours, avec et sans MCPoral) ; YAML de policy valide
   qui contient `/<org>/<repo>.git/git-receive-pack`, aucun autre dépôt, l'hôte mémoire, et pas de bloc MCPoral

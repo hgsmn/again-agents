@@ -116,3 +116,22 @@ Applique-les sans attendre de validation ; elles sont faciles à changer ensuite
   l'issue est `failed` ou si la sandbox est supprimée avant la fin. Le hook reçoit un `FakePrEvent` (action, numéro de PR
   à partir de 1001, `SandboxSpec` avec `BRANCH_NAME`/`REPO_FULL_NAME` dans `env`) ; une exception du hook est journalisée.
   `create` d'un nom déjà présent dans le workspace → `SandboxRuntimeError`. `random` = une chance sur deux.
+- **2026-12-10, T14** — Schéma de policy OpenShell lu sur `https://docs.nvidia.com/openshell/how-it-works/policies/schema`
+  (v0.1.12 ; l'URL citée en SPEC §6.5 renvoie 404). Chaque endpoint est en `protocol: rest`, `enforcement: enforce`
+  (le défaut est `audit`) avec des `rules` explicites, jamais `access`.
+- **2026-12-10, T14** — Écarts à la liste fermée de SPEC §6.5 : bloc `github_api` ajouté (`GET /repos/<repo>/**`,
+  `POST /repos/<repo>/pulls` sur `api.github.com`), sans quoi l'agent ne peut pas ouvrir sa PR (§6.3) ; omis si
+  `github_api_host` est vide. Ports : `git_host` et `github_api_host` en 443 fixe, LiteLLM et MCPoral 443 par défaut,
+  mémoire 80 par défaut (Service interne en HTTP ; T15 devra dériver hôte et port de `MEMORY_PUBLIC_URL`).
+  `mcp_path` par défaut `/**` (API MCPoral inconnue). Bloc du miroir de paquets omis si `package_mirror_host` est vide.
+  Paramètres ajoutés au template : `memory_port`, `mcp_port`, `github_api_host`.
+- **2026-12-10, T14** — `git-receive-pack` ne permet pas de filtrer les refs : l'interdiction de pousser sur la branche par
+  défaut ne tient côté réseau qu'au dépôt (protection de branche GitHub à exiger sur les dépôts des projets) et au prompt.
+- **2026-12-10, T14** — Entrées de la policy validées avant rendu (nom de dépôt sans joker, hôtes DNS, `**` seulement en
+  segment entier, binaires absolus avec au plus un `*` final) et émises avec `tojson` ; liste de binaires par défaut
+  (`git`, helpers `git-remote-http(s)`, `curl`, `gh`, `node`, `python3*`) à ajuster avec l'image d'agent (T19).
+- **2026-12-10, T14** — Prompt en anglais (destiné à l'agent), note du bloc `<project-memory>` reprise telle quelle de §10.3.
+  Le titre, la description et les retours sont placés dans des balises (`<task-title>`, `<task-description>`, `<feedback>`)
+  et les délimiteurs du prompt y sont neutralisés (`<` → U+2039). Une entrée de mémoire est rendue
+  `- [kind] titre (#entrée <id complet>)` (id complet pour `memory_read`). Le serveur MCP de mémoire s'appelle
+  `project-memory` et celui de MCPoral `tools` : noms à reprendre dans le runner de l'image d'agent (T19).

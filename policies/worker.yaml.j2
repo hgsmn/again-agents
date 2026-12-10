@@ -1,0 +1,121 @@
+{#-
+  OpenShell sandbox policy of a worker agent (SPEC §6.5).
+  Schema: https://docs.nvidia.com/openshell/how-it-works/policies/schema (v0.1.12).
+  Every value is emitted with `tojson` (JSON strings are valid YAML) and validated by
+  backend/app/runtime/policy.py before rendering.
+  Credentials (LiteLLM key, memory token, GitHub token) are injected by OpenShell providers,
+  never written here.
+-#}
+version: 1
+filesystem_policy:
+  include_workdir: true
+  read_only: ["/usr", "/lib", "/lib64", "/bin", "/sbin", "/etc", "/opt"]
+  read_write: ["/tmp", "/home"]
+landlock:
+  compatibility: best_effort
+process:
+  run_as_user: sandbox
+  run_as_group: sandbox
+network_policies:
+  litellm:
+    endpoints:
+      - host: {{ llm_host | tojson }}
+        port: {{ llm_port }}
+        protocol: rest
+        enforcement: enforce
+        rules:
+          - allow:
+              method: POST
+              path: "/v1/**"
+    binaries:
+{% for binary in agent_binaries %}
+      - path: {{ binary | tojson }}
+{% endfor %}
+  memory:
+    endpoints:
+      - host: {{ memory_host | tojson }}
+        port: {{ memory_port }}
+        protocol: rest
+        enforcement: enforce
+        rules:
+          - allow:
+              method: POST
+              path: "/mcp"
+          - allow:
+              method: GET
+              path: "/mcp"
+    binaries:
+{% for binary in agent_binaries %}
+      - path: {{ binary | tojson }}
+{% endfor %}
+{% if mcp_host %}
+  mcporal:
+    endpoints:
+      - host: {{ mcp_host | tojson }}
+        port: {{ mcp_port }}
+        protocol: rest
+        enforcement: enforce
+        rules:
+          - allow:
+              method: POST
+              path: {{ mcp_path | tojson }}
+    binaries:
+{% for binary in agent_binaries %}
+      - path: {{ binary | tojson }}
+{% endfor %}
+{% endif %}
+  git:
+    endpoints:
+      - host: {{ git_host | tojson }}
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        rules:
+          - allow:
+              method: GET
+              path: {{ ("/" ~ repo_full_name ~ ".git/info/refs") | tojson }}
+          - allow:
+              method: POST
+              path: {{ ("/" ~ repo_full_name ~ ".git/git-upload-pack") | tojson }}
+          - allow:
+              method: POST
+              path: {{ ("/" ~ repo_full_name ~ ".git/git-receive-pack") | tojson }}
+    binaries:
+{% for binary in agent_binaries %}
+      - path: {{ binary | tojson }}
+{% endfor %}
+{% if github_api_host %}
+  github_api:
+    endpoints:
+      - host: {{ github_api_host | tojson }}
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        rules:
+          - allow:
+              method: GET
+              path: {{ ("/repos/" ~ repo_full_name ~ "/**") | tojson }}
+          - allow:
+              method: POST
+              path: {{ ("/repos/" ~ repo_full_name ~ "/pulls") | tojson }}
+    binaries:
+{% for binary in agent_binaries %}
+      - path: {{ binary | tojson }}
+{% endfor %}
+{% endif %}
+{% if package_mirror_host %}
+  package_mirror:
+    endpoints:
+      - host: {{ package_mirror_host | tojson }}
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        rules:
+          - allow:
+              method: GET
+              path: "/**"
+    binaries:
+{% for binary in agent_binaries %}
+      - path: {{ binary | tojson }}
+{% endfor %}
+{% endif %}
