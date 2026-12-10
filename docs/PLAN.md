@@ -80,7 +80,7 @@ GitHub testée avec des fakes. M9 (OpenShell réel) et M10 (déploiement) vienne
   Le provisioning est appelé via un port injecté (fake qui passe le projet en `ready` immédiatement ; vrai service en T18).
   *Acceptation* : tests de chaque endpoint, dont 404 pour une autre équipe et 403 pour la création par un non-admin.
 
-- [ ] **T10 — Tâches** (SPEC §5.3)
+- [x] **T10 — Tâches** (SPEC §5.3)
   *Acceptation* : tests de chaque endpoint, transition interdite → 409 `invalid_transition`,
   relance depuis `review` sans `feedback` → 422, 404 inter-équipes.
 

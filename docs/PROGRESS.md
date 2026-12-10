@@ -71,3 +71,13 @@
   admin + provisioning via port, détail, PATCH admin, ajout de dépôt) ; logique dans `app/domain/projects.py` ; port
   `ProjectProvisioner` + `FakeProvisioner` ; OpenAPI sur `/api/openapi.json`.
 - Tests : chaque endpoint, 404 pour une autre équipe, 403 pour un non-admin, 409 (doublons), 422 (validation).
+
+## 2026-12-10 — T10 Tâches
+
+- Fait : router `app/api/tasks.py` (liste triée état/position avec `status` et `q`, création, détail avec exécutions et liens,
+  PATCH, transition humaine via `domain.tasks.transition()`, historique du plus récent au plus ancien) ; schémas
+  `app/api/task_schemas.py` ; requêtes et vues `app/domain/task_views.py`.
+- Tests : chaque endpoint, 409 `invalid_transition`, 422 relance depuis `review` sans feedback, 404 inter-équipes sur les
+  6 endpoints, recherche avec caractères spéciaux.
+- Décisions : `task_not_editable`, `allowed_transitions` (voir DECISIONS). Commit limité aux fichiers de T10 : le travail
+  en cours de T11/T12 et `scripts/overnight.sh` (modifié par l'utilisateur) n'y sont pas inclus.

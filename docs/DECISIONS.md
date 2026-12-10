@@ -100,3 +100,8 @@ Applique-les sans attendre de validation ; elles sont faciles à changer ensuite
 - **2026-12-10, T09** — `oidc_group` est stocké normalisé (sans `/` initial) à la création d'équipe. Les violations d'unicité en
   concurrence (`IntegrityError`) donnent 409 `conflict`. `/api/openapi.json` et `/api/docs` sont servis sans authentification
   (nécessaire à Orval ; ne contiennent aucune donnée).
+- **2026-12-10, T10** — `PATCH /api/tasks/{id}` sur `title`/`description` hors `todo`/`needs_decision` → 409 code
+  `task_not_editable` (`position` reste modifiable dans tous les états, pour le glisser-déposer). Les vues de tâche exposent
+  `allowed_transitions` (cibles humaines autorisées depuis l'état courant, SPEC §4.2) et `repository_full_name`/`github_issue_url`
+  pour que le front n'ait pas à recalculer la machine à états ni les liens. `q` cherche dans titre et description (ILIKE,
+  jokers échappés) et accepte `12` / `#12` pour le numéro.
