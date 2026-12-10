@@ -48,3 +48,7 @@ Applique-les sans attendre de validation ; elles sont faciles à changer ensuite
 ## Décisions prises pendant le dev
 
 <!-- Claude Code : ajoute ici chaque choix non couvert par la spec, avec la date, la tâche et la raison. -->
+
+- **2026-12-10, T01** — Cluster CNPG de dev : release `agents-pg` → Cluster `agents-pg-cluster`, Secret `agents-pg-cluster-app`
+  (clé `uri`, convertie en `postgresql+asyncpg://` par `scripts/db-env.sh`). Raison : nommage du chart `cnpg/cluster`.
+- **2026-12-10, T01** — Python 3.12 fourni par `uv python install 3.12` (le Python système du pod est en 3.14). Raison : stack imposée en 3.12.

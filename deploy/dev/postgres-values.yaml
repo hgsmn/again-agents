@@ -1,0 +1,19 @@
+# Dev PostgreSQL cluster for Onyxia (chart cnpg/cluster, release agents-pg).
+# Install with: make db-up
+type: postgresql
+mode: standalone
+version:
+  postgresql: "16"
+cluster:
+  instances: 1
+  storage:
+    size: 2Gi
+  enableSuperuserAccess: false
+  enablePDB: false
+  initdb:
+    database: agents
+    owner: agents
+  monitoring:
+    enabled: false
+backups:
+  enabled: false

@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Runs the orchestrator, the memory service and (if present) the front inside the pod.
+# Expects DATABASE_URL to be set (make dev computes it from the CNPG Secret).
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+export ENV="${ENV:-dev}"
+export AUTH_MODE="${AUTH_MODE:-dev}"
+export RUNTIME="${RUNTIME:-fake}"
+export FAKE_SIMULATE_PR="${FAKE_SIMULATE_PR:-true}"
+
+pids=()
+cleanup() { kill "${pids[@]}" 2>/dev/null || true; }
+trap cleanup EXIT INT TERM
+
+cd "$ROOT/backend"
+uv run uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload &
+pids+=($!)
+uv run uvicorn app.memory_main:app --host 0.0.0.0 --port 8001 &
+pids+=($!)
+
+if [ -f "$ROOT/frontend/package.json" ]; then
+  (cd "$ROOT/frontend" && npm run dev -- --host 0.0.0.0 --port 5173) &
+  pids+=($!)
+fi
+
+wait -n "${pids[@]}"

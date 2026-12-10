@@ -15,7 +15,7 @@ GitHub testée avec des fakes. M9 (OpenShell réel) et M10 (déploiement) vienne
 
 ## M0 — Socle du dépôt
 
-- [ ] **T01 — Squelette, outillage et base de dev**
+- [x] **T01 — Squelette, outillage et base de dev**
   Crée l'arborescence de `CLAUDE.md`, `backend/pyproject.toml` (uv, Python 3.12, dépendances de la stack,
   ruff, mypy, pytest, pytest-asyncio, respx), `.env.example`, `.gitignore`, `Makefile`
   (cibles `setup`, `db-up`, `db-env`, `dev`, `lint`, `test`, `test-front`, `api-client`, `helm-check`).
