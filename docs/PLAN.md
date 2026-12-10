@@ -37,7 +37,7 @@ GitHub testée avec des fakes. M9 (OpenShell réel) et M10 (déploiement) vienne
   `ENV=prod` et `AUTH_MODE=dev`. Logs JSON.
   *Acceptation* : tests de config (valeurs par défaut, garde-fou prod).
 
-- [ ] **T03 — CI**
+- [x] **T03 — CI**
   `.github/workflows/ci.yml` : job backend (service conteneur `postgres:16`, `TEST_DATABASE_URL` pointant dessus,
   `make lint`, `make test`) et job front (`npm ci`, lint, test, build) — le job front sera vert une fois `frontend/` créé.
   *Acceptation* : YAML valide (`python -c "import yaml…"`), commandes identiques au Makefile.

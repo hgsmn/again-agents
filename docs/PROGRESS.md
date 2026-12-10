@@ -17,3 +17,9 @@
   `app/logs.py` : formatter JSON, `log_context(task_id=…, project_id=…)` via contextvars, handler idempotent.
 - Décision : les URL de base et tous les secrets sont des `SecretStr` (jamais dans `repr`/logs) — testé.
 - Reste : rien.
+
+## 2026-12-10 — T03 CI
+
+- Fait : `.github/workflows/ci.yml` (job backend avec service `postgres:16`, `uv sync --frozen`, lint, `make test` ;
+  job front npm ci/lint/vitest/build, conditionné à l'existence de `frontend/`). Test de cohérence CI ↔ Makefile.
+- Reste : le job front deviendra actif à T23 (prévoir `package-lock.json`).

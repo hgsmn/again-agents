@@ -52,3 +52,7 @@ Applique-les sans attendre de validation ; elles sont faciles à changer ensuite
 - **2026-12-10, T01** — Cluster CNPG de dev : release `agents-pg` → Cluster `agents-pg-cluster`, Secret `agents-pg-cluster-app`
   (clé `uri`, convertie en `postgresql+asyncpg://` par `scripts/db-env.sh`). Raison : nommage du chart `cnpg/cluster`.
 - **2026-12-10, T01** — Python 3.12 fourni par `uv python install 3.12` (le Python système du pod est en 3.14). Raison : stack imposée en 3.12.
+- **2026-12-10, T03** — En CI, le job backend lance les commandes backend de `make lint` (ruff, ruff format, mypy) plutôt que
+  `make lint` lui-même, qui lancerait aussi `npm run lint` dans un job sans Node. Un test (`tests/test_ci_workflow.py`)
+  vérifie que ces commandes restent identiques à celles du Makefile. Le job front est conditionné à la présence de
+  `frontend/package.json` (vert tant que le front n'existe pas). Au fork du starter (T23), générer un `package-lock.json`.
