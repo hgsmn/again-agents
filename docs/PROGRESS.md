@@ -179,3 +179,12 @@
   `approved` avant `proposed`, expirées/archivées exclues, équipe visible, autre équipe et projet frère invisibles,
   requêtes hostiles, comptage du débit).
 - Reste : service MCP (T21), prompt, épisodes et endpoints humains (T22).
+
+## 2026-12-20 — T21 Service MCP de mémoire
+
+- Fait : `app/memory/service.py` (`resolve_token`, `MemoryService` : search, read, write, overview), `app/memory_main.py`
+  (FastAPI + serveur MCP `project-memory` monté sur `/mcp`, middleware d'authentification, `/healthz` seul autre chemin).
+- Tests : `test_memory_service.py` en JSON-RPC HTTP (401 sans jeton ou jeton inconnu, liste des outils, écriture
+  `proposed` avec provenance, tâche d'un autre projet / sans exécution active / inconnue refusée, garde-fous et débit,
+  lecture d'une entrée d'une autre équipe introuvable, entrée d'équipe lisible depuis un projet frère, aucune route `/api`).
+- Reste : T22 (prompt, épisodes, endpoints humains).
