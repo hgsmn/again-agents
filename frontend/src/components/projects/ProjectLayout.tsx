@@ -5,6 +5,7 @@ import { Link } from "@tanstack/react-router";
 import { useGetProject } from "@/api";
 import { apiErrorMessage, apiErrorStatus } from "@/api/errors";
 import { declareComponentKeys, useTranslation } from "@/i18n";
+import { ProposedBadge } from "@/components/memory/ProposedBadge";
 
 /** Project header (name, team, tabs) around a project screen (board, cave, memory). */
 export function ProjectLayout(props: { projectId: string; children: ReactNode }) {
@@ -80,6 +81,7 @@ export function ProjectLayout(props: { projectId: string; children: ReactNode })
                             params={params}
                         >
                             {t("memory")}
+                            <ProposedBadge projectId={projectId} />
                         </Link>
                     </li>
                 </ul>

@@ -310,4 +310,12 @@ Applique-les sans attendre de validation ; elles sont faciles à changer ensuite
   mineur qui revient pendant sa sortie repart de là où il est. PixiJS est chargé à la demande (bloc séparé) ; sans
   WebGL, un message remplace la scène et la liste textuelle des agents reste disponible. En démo, les mineurs ne sont
   pas cliquables (tâches fictives).
-
+- **2026-12-20, T27** — Mémoire : filtre par défaut « proposées + approuvées », au moins un statut toujours coché (un
+  filtre vide reviendrait au défaut de l'API sans que l'écran le montre). Archiver et promouvoir demandent
+  confirmation ; la promotion à l'équipe est irréversible côté API. Le type « épisode » n'est pas proposé à la création
+  (écrit par l'orchestrateur), mais reste affiché pour une entrée existante. Les tags saisis sont mis en minuscules.
+- **2026-12-20, T27** — Une entrée archivée peut être restaurée (l'API l'autorise). Les codes d'erreur qu'un humain
+  rencontre (`secret_detected`, `invalid_memory_change`, `validation_error`) sont traduits ; la liste est rechargée
+  même après un refus. Le lien vers la tâche d'origine n'est affiché que pour une entrée du projet courant (une entrée
+  d'équipe peut venir d'un autre projet). Les titres markdown d'un contenu sont rendus en gras, pour ne pas casser la
+  hiérarchie des titres de l'écran. Le badge des propositions relit la liste filtrée (pas de compteur dédié côté API).

@@ -58,9 +58,6 @@ export const translations: Translations<"fr"> = {
         ready: "Prêt",
         error: "Provisionnement en erreur"
     },
-    ComingSoon: {
-        text: "Cet écran arrive bientôt."
-    },
     ProjectSelect: {
         label: "Projet",
         "all projects": "Tous les projets"
@@ -204,6 +201,85 @@ export const translations: Translations<"fr"> = {
         "activity working": "creuse",
         "activity waiting_review": "attend la revue",
         "activity blocked": "bloqué"
+    },
+    MemoryKind: {
+        convention: "Convention",
+        pitfall: "Piège",
+        decision: "Décision",
+        episode: "Épisode",
+        note: "Note"
+    },
+    MemoryStatus: {
+        proposed: "Proposée",
+        approved: "Approuvée",
+        archived: "Archivée"
+    },
+    MemorySource: {
+        agent: "agent",
+        orchestrator: "orchestrateur",
+        human: "humain"
+    },
+    MemoryScreen: {
+        "new entry": "Nouvelle entrée",
+        filters: "Filtrer la mémoire",
+        status: "Statut",
+        kind: "Type",
+        "all kinds": "Tous les types",
+        search: "Rechercher",
+        loading: "Chargement de la mémoire…",
+        error: "Impossible de charger la mémoire",
+        empty: "Aucune entrée pour ces filtres.",
+        entries: "Entrées de mémoire"
+    },
+    EntryCard: {
+        "team scope": "Équipe",
+        tags: "Tags",
+        source: ({ source, author, date }) => `Écrite par ${source} (${author}) le ${date}`,
+        "source task": "tâche d'origine",
+        "source task elsewhere": "tâche d'un autre projet",
+        "approved by": ({ author, date }) => `approuvée par ${author} le ${date}`,
+        approve: "Approuver",
+        "edit and approve": "Modifier puis approuver",
+        edit: "Modifier",
+        promote: "Promouvoir à l'équipe",
+        "promote confirm":
+            "Promouvoir cette entrée à l'équipe ? Elle sera visible par tous les projets de l'équipe et ne pourra pas redescendre au projet.",
+        archive: "Archiver",
+        "archive confirm":
+            "Archiver cette entrée ? Les agents ne la verront plus (elle peut être restaurée).",
+        restore: "Restaurer"
+    },
+    EntryDialog: {
+        "create title": "Nouvelle entrée de mémoire",
+        "edit title": "Modifier l'entrée",
+        "edit and approve title": "Modifier puis approuver",
+        kind: "Type",
+        title: "Titre",
+        "title missing": "Le titre est obligatoire.",
+        "title too long": "200 caractères au plus.",
+        content: "Contenu",
+        "content hint": "Markdown. Ce qu'un agent doit savoir, sans secret ni donnée personnelle.",
+        "content too long": "8 000 caractères au plus.",
+        tags: "Tags",
+        "tags hint":
+            "Séparés par des virgules : minuscules, chiffres et tirets (par exemple python, ci).",
+        "tags invalid": "Tag invalide : minuscules, chiffres et tirets, 30 caractères au plus.",
+        "tags too many": "10 tags au plus.",
+        cancel: "Annuler",
+        save: "Enregistrer",
+        "save and approve": "Enregistrer et approuver"
+    },
+    MemoryError: {
+        secret_detected:
+            "Refusé : le texte ressemble à un secret (clé, jeton, mot de passe). Retirez-le avant d'enregistrer.",
+        invalid_memory_change:
+            "Cette entrée a changé entre-temps : la liste est rechargée, réessayez si besoin.",
+        validation_error: "L'entrée dépasse les limites (titre, contenu ou tags).",
+        fallback: "L'opération a échoué."
+    },
+    ProposedBadge: {
+        label: ({ count }) =>
+            count === 1 ? "1 proposition à valider" : `${count} propositions à valider`
     },
     HomePage: {
         title: "Projets"

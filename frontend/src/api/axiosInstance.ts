@@ -2,9 +2,11 @@ import Axios, { type AxiosRequestConfig } from "axios";
 import { getOidc } from "@/oidc";
 import { authMode, devIdentity } from "@/authMode";
 import { authHeaders, type AuthContext } from "./authHeaders";
+import { serializeParams } from "./params";
 
 export const axiosInstance = Axios.create({
-    baseURL: import.meta.env.VITE_API_URL || undefined
+    baseURL: import.meta.env.VITE_API_URL || undefined,
+    paramsSerializer: { serialize: serializeParams }
 });
 
 const authContext: AuthContext =

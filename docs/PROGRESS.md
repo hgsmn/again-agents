@@ -235,3 +235,14 @@
   textuelle des agents), routes `/cave` et `/projects/$projectId/cave`, `?demo=1` sans backend.
 - Tests : `caveModel.test.ts`, `CaveView.test.tsx` (scène simulée : filtre par projet, clic, liste, démo sans appel).
   Vérifié dans un navigateur : démo sans backend, et caverne réelle (tâche créée → mineur → clic → détail).
+
+## 2026-12-20 — T27 Écran Mémoire
+
+- Fait : `components/memory/` : `MemoryScreen` (filtres statut, type et recherche différée de 300 ms ; propositions en
+  tête), `EntryCard` (badges statut, type et équipe, contenu markdown sûr, tags, provenance avec lien vers la tâche
+  d'origine, actions selon le statut et la portée), `EntryDialog` (création manuelle, modification, « modifier puis
+  approuver », validation des limites de l'API), `ProposedBadge` (nombre de propositions sur l'onglet Mémoire, 30 s).
+- `SafeMarkdown` extrait du panneau de tâche ; les paramètres de liste sont sérialisés en clés répétées
+  (`status=proposed&status=approved`), comme FastAPI les attend.
+- Tests : `memoryRules.test.ts`, `params.test.ts`, `MemoryScreen.test.tsx` (liste, filtres, approuver, archiver,
+  promouvoir, erreurs, boîte de dialogue, badge). Vérifié dans un navigateur sur le backend de dev.

@@ -60,7 +60,8 @@ describe("TaskDetailPanel", () => {
         renderPanel();
 
         expect(await screen.findByRole("heading", { name: "#9 Corriger le cache" })).toBeInTheDocument();
-        expect(screen.getByRole("heading", { name: "Contexte" })).toBeInTheDocument();
+        // Markdown headings are demoted to bold text, under the panel's own heading.
+        expect(screen.getByText("Contexte").tagName).toBe("STRONG");
         expect(screen.getByText("expire").tagName).toBe("STRONG");
         expect(screen.getByText("Ajoute un test")).toBeInTheDocument();
         expect(screen.getByRole("link", { name: "#3" })).toHaveAttribute(

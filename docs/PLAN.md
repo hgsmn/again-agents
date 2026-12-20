@@ -182,7 +182,7 @@ GitHub testée avec des fakes. M9 (OpenShell réel) et M10 (déploiement) vienne
   Scène PixiJS dans un composant isolé (`CaveScene`), logique dans `caveModel.ts`.
   *Acceptation* : tests de `caveModel.ts` ; `?demo=1` affiche des agents sans backend ; build OK.
 
-- [ ] **T27 — Écran Mémoire** (SPEC §8.4)
+- [x] **T27 — Écran Mémoire** (SPEC §8.4)
   *Acceptation* : tests de composants (liste, filtres, approuver, archiver, promouvoir, badge des propositions).
 
 - [ ] **T28 — Démo de bout en bout dans le pod**

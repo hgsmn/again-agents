@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { screen } from "@testing-library/react";
 import { apiCalls, apiError, mockApi } from "@/test/apiMock";
-import { makeProject } from "@/test/fixtures";
+import { makeMemoryEntry, makeProject } from "@/test/fixtures";
 import { renderWithProviders } from "@/test/render";
 import { ProjectLayout } from "./ProjectLayout";
 
@@ -31,6 +31,28 @@ describe("ProjectLayout", () => {
             "href",
             `/projects/${project.id}/memory`
         );
+    });
+
+    it("shows the number of memory proposals on the memory tab", async () => {
+        mockApi({
+            [`GET /api/projects/${project.id}`]: project,
+            [`GET /api/projects/${project.id}/memory`]: [
+                makeMemoryEntry({ id: "p1", status: "proposed" }),
+                makeMemoryEntry({ id: "p2", status: "proposed" })
+            ]
+        });
+        renderWithProviders(
+            <ProjectLayout projectId={project.id}>
+                <p>contenu</p>
+            </ProjectLayout>,
+            { path: `/projects/${project.id}/board` }
+        );
+
+        expect(
+            await screen.findByRole("link", { name: /^Mémoire\s*, 2 propositions à valider$/ })
+        ).toHaveAttribute("href", `/projects/${project.id}/memory`);
+        const memoryCall = apiCalls.find(call => call.url === `/api/projects/${project.id}/memory`);
+        expect(memoryCall?.params).toEqual({ status: ["proposed"] });
     });
 
     it("says the project is not found on 404 (other team or unknown)", async () => {

@@ -58,9 +58,6 @@ export const translations: Translations<"en"> = {
         ready: "Ready",
         error: "Provisioning failed"
     },
-    ComingSoon: {
-        text: "This screen is coming soon."
-    },
     ProjectSelect: {
         label: "Project",
         "all projects": "All projects"
@@ -200,6 +197,82 @@ export const translations: Translations<"en"> = {
         "activity working": "digging",
         "activity waiting_review": "waiting for review",
         "activity blocked": "blocked"
+    },
+    MemoryKind: {
+        convention: "Convention",
+        pitfall: "Pitfall",
+        decision: "Decision",
+        episode: "Episode",
+        note: "Note"
+    },
+    MemoryStatus: {
+        proposed: "Proposed",
+        approved: "Approved",
+        archived: "Archived"
+    },
+    MemorySource: {
+        agent: "agent",
+        orchestrator: "orchestrator",
+        human: "human"
+    },
+    MemoryScreen: {
+        "new entry": "New entry",
+        filters: "Filter the memory",
+        status: "Status",
+        kind: "Kind",
+        "all kinds": "All kinds",
+        search: "Search",
+        loading: "Loading memory…",
+        error: "Could not load the memory",
+        empty: "No entry for these filters.",
+        entries: "Memory entries"
+    },
+    EntryCard: {
+        "team scope": "Team",
+        tags: "Tags",
+        source: ({ source, author, date }) => `Written by ${source} (${author}) on ${date}`,
+        "source task": "source task",
+        "source task elsewhere": "task of another project",
+        "approved by": ({ author, date }) => `approved by ${author} on ${date}`,
+        approve: "Approve",
+        "edit and approve": "Edit then approve",
+        edit: "Edit",
+        promote: "Promote to team",
+        "promote confirm":
+            "Promote this entry to the team? Every project of the team will see it, and it cannot go back to the project.",
+        archive: "Archive",
+        "archive confirm": "Archive this entry? Agents will no longer see it (it can be restored).",
+        restore: "Restore"
+    },
+    EntryDialog: {
+        "create title": "New memory entry",
+        "edit title": "Edit entry",
+        "edit and approve title": "Edit then approve",
+        kind: "Kind",
+        title: "Title",
+        "title missing": "The title is required.",
+        "title too long": "At most 200 characters.",
+        content: "Content",
+        "content hint": "Markdown. What an agent should know, without secrets or personal data.",
+        "content too long": "At most 8,000 characters.",
+        tags: "Tags",
+        "tags hint": "Comma separated: lowercase letters, digits and dashes (for example python, ci).",
+        "tags invalid": "Invalid tag: lowercase letters, digits and dashes, at most 30 characters.",
+        "tags too many": "At most 10 tags.",
+        cancel: "Cancel",
+        save: "Save",
+        "save and approve": "Save and approve"
+    },
+    MemoryError: {
+        secret_detected:
+            "Refused: the text looks like a secret (key, token, password). Remove it before saving.",
+        invalid_memory_change:
+            "This entry changed in the meantime: the list is reloaded, try again if needed.",
+        validation_error: "The entry exceeds the limits (title, content or tags).",
+        fallback: "The operation failed."
+    },
+    ProposedBadge: {
+        label: ({ count }) => (count === 1 ? "1 proposal to review" : `${count} proposals to review`)
     },
     HomePage: {
         title: "Projects"

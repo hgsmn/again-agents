@@ -1,4 +1,4 @@
-import type { MeOut, ProjectOut, TaskOut } from "@/api";
+import type { MemoryEntryOut, MeOut, ProjectOut, TaskOut } from "@/api";
 import { HUMAN_TRANSITIONS } from "@/components/board/boardRules";
 
 export function makeProject(overrides: Partial<ProjectOut> = {}): ProjectOut {
@@ -67,6 +67,30 @@ export function makeTask(overrides: Partial<TaskOut> = {}): TaskOut {
         allowed_transitions: [...HUMAN_TRANSITIONS[status]],
         created_at: "2026-12-01T10:00:00Z",
         updated_at: "2026-12-01T10:00:00Z",
+        ...overrides
+    };
+}
+
+export function makeMemoryEntry(overrides: Partial<MemoryEntryOut> = {}): MemoryEntryOut {
+    return {
+        id: "55555555-5555-4555-8555-555555555555",
+        team_id: "22222222-2222-4222-8222-222222222222",
+        project_id: "11111111-1111-4111-8111-111111111111",
+        scope: "project",
+        kind: "convention",
+        title: "Lancer les tests avec uv",
+        content: "Utiliser `uv run pytest`.",
+        tags: ["python"],
+        status: "approved",
+        source_kind: "human",
+        source_task_id: null,
+        source_run_id: null,
+        created_by: "alice",
+        approved_by: "alice",
+        approved_at: "2026-12-02T10:00:00Z",
+        expires_at: null,
+        created_at: "2026-12-02T10:00:00Z",
+        updated_at: "2026-12-02T10:00:00Z",
         ...overrides
     };
 }

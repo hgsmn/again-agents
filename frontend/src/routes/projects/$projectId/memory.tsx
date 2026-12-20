@@ -1,6 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ComingSoon } from "@/components/ComingSoon";
+import { MemoryScreen } from "@/components/memory/MemoryScreen";
 
 export const Route = createFileRoute("/projects/$projectId/memory")({
-    component: ComingSoon
+    component: MemoryPage
 });
+
+function MemoryPage() {
+    const { projectId } = Route.useParams();
+    return <MemoryScreen projectId={projectId} />;
+}

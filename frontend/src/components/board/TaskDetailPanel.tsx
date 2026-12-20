@@ -4,7 +4,6 @@ import { Alert } from "@codegouvfr/react-dsfr/Alert";
 import { Badge } from "@codegouvfr/react-dsfr/Badge";
 import { Button } from "@codegouvfr/react-dsfr/Button";
 import { fr } from "@codegouvfr/react-dsfr";
-import Markdown from "react-markdown";
 import { useQueryClient } from "@tanstack/react-query";
 import { useGetTask, useListTaskEvents, useTransitionTask, type TaskDetail } from "@/api";
 import { apiErrorMessage, apiErrorStatus } from "@/api/errors";
@@ -12,6 +11,7 @@ import { invalidateTask } from "@/api/invalidate";
 import { declareComponentKeys, useLang, useTranslation } from "@/i18n";
 import { useRunStatusLabel, useTaskStatusLabel } from "@/components/labels";
 import { tss } from "@/tss";
+import { SafeMarkdown } from "@/components/SafeMarkdown";
 import { RelaunchDialog } from "./RelaunchDialog";
 import { allowedTargets } from "./boardRules";
 import { summarizeEvent } from "./taskEvents";
@@ -276,32 +276,6 @@ function TaskHistory(props: { taskId: string }) {
                 );
             })}
         </ol>
-    );
-}
-
-/**
- * Descriptions come from humans, GitHub issues and agents: raw HTML is escaped (react-markdown default),
- * unsafe URLs are dropped, links open in a new tab, and remote images are shown as links (no tracking pixel).
- */
-function SafeMarkdown(props: { children: string }) {
-    return (
-        <Markdown
-            components={{
-                a: ({ href, children }) => (
-                    <a href={href} target="_blank" rel="noreferrer">
-                        {children}
-                    </a>
-                ),
-                img: ({ src, alt }) =>
-                    typeof src === "string" && src ? (
-                        <a href={src} target="_blank" rel="noreferrer">
-                            {alt || src}
-                        </a>
-                    ) : null
-            }}
-        >
-            {props.children}
-        </Markdown>
     );
 }
 
