@@ -1,9 +1,16 @@
-"""Project provisioning port (SPEC §6.4). The real service comes with T18."""
+"""Project provisioning ports (SPEC §6.4).
+
+`ProjectProvisioner` is what the API calls; the admin ports below are the external dependencies of
+the real service (`app.provisioning.service`). Secrets cross these ports as `SecretStr` and are
+never stored or logged by the platform.
+"""
 
 from __future__ import annotations
 
-from typing import Protocol
+from dataclasses import dataclass, field
+from typing import Any, Literal, Protocol
 
+from pydantic import SecretStr
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import Project, ProvisioningStatus
@@ -17,6 +24,48 @@ class ProjectProvisioner(Protocol):
         Implementations may finish synchronously or in the background.
         """
         ...
+
+
+class ProvisioningError(Exception):
+    """A provisioning step failed. The message is shown to users: it never contains a secret."""
+
+
+ProviderType = Literal["generic", "github_app_installation"]
+
+
+@dataclass(frozen=True)
+class ProviderSpec:
+    """An OpenShell credential provider (`proj-<slug>-<kind>`)."""
+
+    name: str
+    type: ProviderType = "generic"
+    host: str | None = None  # the provider's credential is only injected towards this host
+    credential: SecretStr | None = field(default=None, repr=False)
+    config: dict[str, Any] = field(default_factory=dict)
+
+
+class OpenShellAdmin(Protocol):
+    async def ensure_workspace(self, workspace: str) -> None:
+        """Create the workspace if needed and make the orchestrator a member."""
+        ...
+
+    async def provider_exists(self, workspace: str, name: str) -> bool: ...
+
+    async def ensure_provider(self, workspace: str, spec: ProviderSpec) -> None:
+        """Create or update a provider (idempotent)."""
+        ...
+
+
+class LiteLLMAdmin(Protocol):
+    async def ensure_project_key(
+        self, *, alias: str, models: list[str], max_budget: float
+    ) -> SecretStr:
+        """A usable key for `alias` (created, or re-issued if the alias already exists)."""
+        ...
+
+
+class MCPoralAdmin(Protocol):
+    async def ensure_project_token(self, project: Project) -> SecretStr: ...
 
 
 class FakeProvisioner:

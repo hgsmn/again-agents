@@ -122,7 +122,7 @@ GitHub testée avec des fakes. M9 (OpenShell réel) et M10 (déploiement) vienne
 
 ## M6 — Provisioning et image d'agent
 
-- [ ] **T18 — Provisioning des projets** (SPEC §6.4)
+- [x] **T18 — Provisioning des projets** (SPEC §6.4)
   Ports `OpenShellAdmin`, `LiteLLMAdmin`, `MCPoralAdmin` (optionnel), `MemoryTokens`, avec fakes ; implémentation HTTP
   de `LiteLLMAdmin` (`/key/generate`, `/key/info`) ; service idempotent ; branchement sur `POST /api/projects`.
   *Acceptation* : tests avec fakes (idempotence, passage en `error`, projet `ready` sans MCPoral configuré,

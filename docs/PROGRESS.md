@@ -151,3 +151,13 @@
   sortants vérifiés ; label sans droit d'écriture → aucune tâche).
 - Environnement : session cloud sans CNPG ; tests lancés sur un PostgreSQL 16 local (`DATABASE_URL`/`TEST_DATABASE_URL`
   exportées). Reste : épisode de mémoire sur fusion (T22).
+
+## 2026-12-20 — T18 Provisioning des projets
+
+- Fait : ports `OpenShellAdmin`, `LiteLLMAdmin`, `MCPoralAdmin` et `ProviderSpec` (`app/provisioning/ports.py`), fakes
+  (`fakes.py`), adaptateur HTTP LiteLLM (`litellm.py`), `ProvisioningService` et `BackgroundProvisioner` (`service.py`),
+  `build_provisioner` (`factory.py`) branché dans `create_app`/lifespan ; `GitHubClient.get_installation_id`.
+- Tests : `test_provisioning.py` (providers et jetons, idempotence, ajout de dépôt, `error` puis reprise, annulation du
+  travail partiel, MCPoral absent/présent/en échec, aucun secret en base ni dans les logs, création par l'API en
+  arrière-plan, reprise des projets `pending`) ; `test_litellm_admin.py` (respx).
+- Reste : client d'admin OpenShell réel (T29).

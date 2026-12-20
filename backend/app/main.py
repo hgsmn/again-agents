@@ -21,7 +21,9 @@ from app.github.ports import GitHubClient
 from app.github.webhooks import WebhookProcessor, fake_pr_payload
 from app.github.worker import OUTBOX_INTERVAL_SECONDS, OutboxWorker, run_outbox_loop
 from app.logs import configure_logging
+from app.provisioning.factory import build_provisioner
 from app.provisioning.ports import FakeProvisioner, ProjectProvisioner
+from app.provisioning.service import BackgroundProvisioner
 from app.runtime.factory import build_runtime
 from app.runtime.fake import FakePrEvent, FakeRuntime
 from app.runtime.ports import SandboxRuntime
@@ -61,8 +63,11 @@ def create_app(
     app.state.settings = settings
     app.state.engine = engine
     app.state.sessionmaker = make_sessionmaker(engine) if engine is not None else None
-    # The real provisioner comes with T18; the fake marks projects ready immediately.
-    app.state.provisioner = provisioner or FakeProvisioner()
+    # PROVISIONING=fake marks projects ready immediately; the real provisioner needs the GitHub
+    # client and is built in the lifespan.
+    if provisioner is None and settings.provisioning == "fake":
+        provisioner = FakeProvisioner()
+    app.state.provisioner = provisioner
     app.state.jwks = (
         JwksCache(settings.oidc_issuer)
         if settings.auth_mode == "oidc" and settings.oidc_issuer
@@ -82,6 +87,15 @@ def create_app(
         owned_github: GitHubClient | None = None
         if application.state.github is None:
             owned_github = application.state.github = build_github_client(settings)
+        if application.state.provisioner is None:
+            application.state.provisioner = build_provisioner(
+                settings, application.state.sessionmaker, application.state.github
+            )
+        if isinstance(application.state.provisioner, BackgroundProvisioner):
+            try:
+                await application.state.provisioner.resume_pending()
+            except Exception:
+                logger.warning("could not resume pending provisioning", exc_info=True)
         sessionmaker = application.state.sessionmaker
         if settings.scheduler_enabled and engine is not None and sessionmaker is not None:
             if application.state.runtime is None:
@@ -115,6 +129,8 @@ def create_app(
                     await asyncio.wait_for(task, SHUTDOWN_TIMEOUT_SECONDS)
                 except TimeoutError:  # a call is stuck: wait_for cancelled the loop
                     logger.warning("background loop cancelled at shutdown", extra={"loop": name})
+            if isinstance(application.state.provisioner, BackgroundProvisioner):
+                await application.state.provisioner.aclose()
             if owned_github is not None:
                 await owned_github.aclose()
             if isinstance(owned_runtime, FakeRuntime):

@@ -186,3 +186,30 @@ Applique-les sans attendre de validation ; elles sont faciles à changer ensuite
 - **2026-12-20, T17** — Runtime fake : les PR simulées passent par le même `WebhookProcessor` (charge utile synthétique sans
   `repository.id`, retrouvée par nom ; id de livraison = hachage de sandbox, numéro de PR et action), sans HTTP ni
   signature. Un dépôt est retrouvé par nom quand l'id est absent (seul cas : le fake) ou quand son id stocké vaut 0.
+- **2026-12-20, T18** — Idempotence sans stocker de secret : une clé LiteLLM, un jeton mémoire ou un jeton MCPoral n'est
+  (ré)émis que si le provider OpenShell qui doit le porter n'existe pas (`OpenShellAdmin.provider_exists`). Le jeton mémoire
+  est alors régénéré (empreinte remplacée, `rotated_at` posé). Le provider GitHub, sans secret, est réécrit à chaque passage
+  (liste des dépôts à jour après un ajout).
+- **2026-12-20, T18** — LiteLLM : `POST /key/generate` (`key_alias = proj-<project.id>`, modèles = modèles distincts des profils
+  globaux et du projet, `max_budget = PROJECT_LLM_BUDGET`), puis `POST /key/info` (corps JSON, pas de clé dans l'URL) pour
+  vérifier l'alias. Alias déjà existant (400 mentionnant l'alias) → `POST /key/delete {"key_aliases": [...]}` puis nouvelle
+  génération : la clé précédente est perdue de toute façon. Chemins et formats à confirmer sur la version de LiteLLM
+  déployée (à reporter dans `docs/OPENSHELL_INTEGRATION.md` en T29).
+- **2026-12-20, T18** — Les dépôts déclarés par nom (`github_repo_id = 0`) sont résolus par `GitHubClient.get_repo`, et
+  `github_installation_id` absent par la nouvelle méthode `get_installation_id` du port (`GET /repos/{repo}/installation`) ;
+  échec → projet `error`. Un projet sans dépôt est en `error`.
+- **2026-12-20, T18** — Échec : le travail partiel en base est annulé (savepoint) et le projet passe en `error`. Le message
+  affiché est celui d'une `ProvisioningError` (rédigé sans secret) ; toute autre exception donne `unexpected error (<Type>)`.
+  MCPoral en échec : avertissement journalisé, projet `ready` sans provider `-mcp`.
+- **2026-12-20, T18** — `PROVISIONING=fake` garde le `FakeProvisioner` (projet `ready` immédiatement). `PROVISIONING=real`
+  construit, dans le lifespan, un `BackgroundProvisioner` : la requête passe le projet en `pending`, le service tourne dans une
+  tâche asyncio avec sa propre session (une tâche par projet, relancée une fois si un nouvel appel arrive pendant
+  l'exécution) ; au démarrage, les projets restés `pending` sont repris. Le client d'admin OpenShell réel arrive en T29
+  (`NotImplementedError` d'ici là), le client d'admin MCPoral réel n'est pas prévu en V1 (D18).
+- **2026-12-20, T18** — Ordre d'exécution (écart à l'ordre de §6.4, même résultat) : lectures GitHub d'abord (aucun effet
+  externe avant elles), puis workspace, LiteLLM, MCPoral, provider GitHub, et le jeton mémoire **en dernier** : une fois le
+  provider mis à jour avec un nouveau jeton, aucune étape ne peut plus échouer et annuler l'empreinte écrite avec lui. Le
+  jeton est aussi réémis si l'empreinte manque en base. `PROVISIONING=real` exige `LITELLM_PUBLIC_HOST` et `MEMORY_HOST`
+  (chaque provider est lié à son hôte). Le verrou de la ligne projet est tenu pendant les appels externes : un ajout de
+  dépôt concurrent attend la fin du provisioning (acceptable vu la fréquence). Le client OpenShell réel (T29) ne doit
+  mettre aucun credential dans ses messages d'exception (les traces sont journalisées).
