@@ -19,7 +19,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.config import Settings
-from app.db.models import Repository, Run, Task, TaskStatus
+from app.db.models import MemoryEntry, MemoryStatus, Repository, Run, Task, TaskStatus
 from app.github.fake import FakeGitHubClient
 from app.github.webhooks import sign
 from app.github.worker import OutboxWorker
@@ -165,6 +165,11 @@ async def test_issue_to_done_with_outgoing_labels(
     await worker.process_once()
     assert github.labels_of(repo.full_name, 12) == {"agent:done"}
     assert (run.workspace, run.sandbox_name) in runtime.deleted
+    async with maker() as session:
+        episode = (
+            await session.scalars(select(MemoryEntry).where(MemoryEntry.source_task_id == task.id))
+        ).one()
+    assert episode.status is MemoryStatus.approved  # TESTING.md scenario 7
 
 
 async def test_issue_labelled_without_write_access_creates_no_task(

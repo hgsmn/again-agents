@@ -17,6 +17,9 @@ from app.config import Settings
 from app.db.models import (
     CreatorKind,
     GithubOutbox,
+    MemoryEntry,
+    MemoryKind,
+    MemoryStatus,
     Project,
     Repository,
     RunStatus,
@@ -473,6 +476,11 @@ async def test_merged_pr_moves_task_to_done(
     await db_session.refresh(run)
     assert task.status is TaskStatus.done
     assert run.delete_requested_at is not None
+    episode = (
+        await db_session.scalars(select(MemoryEntry).where(MemoryEntry.source_task_id == task.id))
+    ).one()
+    assert (episode.kind, episode.status) == (MemoryKind.episode, MemoryStatus.approved)
+    assert "PR #55" in episode.content
 
 
 async def test_closed_without_merge_needs_decision(

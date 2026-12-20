@@ -188,3 +188,13 @@
   `proposed` avec provenance, tâche d'un autre projet / sans exécution active / inconnue refusée, garde-fous et débit,
   lecture d'une entrée d'une autre équipe introuvable, entrée d'équipe lisible depuis un projet frère, aucune route `/api`).
 - Reste : T22 (prompt, épisodes, endpoints humains).
+
+## 2026-12-20 — T22 Mémoire dans le cycle de vie
+
+- Fait : injection des entrées approuvées dans le prompt (`Scheduler._prompt_memory`), épisode à la fusion
+  (`app/memory/episodes.py`, appelé par le webhook `pull_request.closed`), endpoints §5.7 (`app/api/memory.py`,
+  `app/memory/admin.py`, `get_visible_memory_entry`).
+- Tests : `test_memory_lifecycle.py` (prompt : seulement `approved`, pertinentes, limite ; épisode ; corps ressemblant à un
+  secret ; échec sans effet sur la fusion), `test_memory_api.py` (liste, création, approbation, archivage, promotion
+  refusée depuis `proposed`, 404 inter-équipes), épisode vérifié dans `test_webhooks.py` et le scénario GitHub.
+- Jalon M7 terminé. Reste : front (M8), OpenShell réel (T29), déploiement (M10).

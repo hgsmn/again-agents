@@ -25,6 +25,7 @@ from app.db.base import utcnow
 from app.db.models import (
     ACTIVE_RUN_STATUSES,
     AgentProfile,
+    MemoryStatus,
     Project,
     ProvisioningStatus,
     Repository,
@@ -40,7 +41,8 @@ from app.domain.naming import sandbox_name
 from app.domain.profiles import ProfileNotFound, resolve_profile
 from app.domain.tasks import Actor, transition
 from app.logs import log_context
-from app.prompts.render import TaskPromptContext, render_task_prompt
+from app.memory.store import MemoryScopeRef, PgMemoryStore
+from app.prompts.render import PromptMemoryEntry, TaskPromptContext, render_task_prompt
 from app.runtime.policy import PolicyContext, render_policy
 from app.runtime.ports import SandboxRuntime, SandboxSpec, SandboxState
 
@@ -196,6 +198,25 @@ class Scheduler:
         detail = f"{type(exc).__name__}: {exc}"[:MAX_DETAIL_LENGTH]
         await self._end_run(session, task, run, RunStatus.failed, reason, detail)
 
+    async def _prompt_memory(
+        self, session: AsyncSession, project: Project, task: Task
+    ) -> list[PromptMemoryEntry]:
+        """Most relevant approved entries of the project and its team (SPEC §10.3)."""
+        size = self.settings.memory_prompt_entries
+        if size <= 0:
+            return []
+        hits = await PgMemoryStore(session).search(
+            MemoryScopeRef(team_id=project.team_id, project_id=project.id),
+            f"{task.title}\n{task.description}",
+            statuses=[MemoryStatus.approved],
+            limit=size,
+            match="any",
+        )
+        return [
+            PromptMemoryEntry(id=str(h.entry.id), kind=h.entry.kind.value, title=h.entry.title)
+            for h in hits
+        ]
+
     async def _build_spec(
         self,
         session: AsyncSession,
@@ -218,7 +239,7 @@ class Scheduler:
                 default_branch=repository.default_branch,
                 issue_number=task.github_issue_number,
                 feedback=task.feedback,
-                memory=[],  # approved memory entries are injected with T22 (SPEC §10.3)
+                memory=await self._prompt_memory(session, project, task),
                 mcp_enabled=mcp_enabled,
             )
         )
