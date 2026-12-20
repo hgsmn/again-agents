@@ -6,6 +6,8 @@ from dataclasses import dataclass, field
 
 from app.github.ports import GitHubError, GitHubRepo, check_login, check_repo
 
+FAKE_INSTALLATION_ID = 1
+
 
 @dataclass
 class FakeComment:
@@ -23,6 +25,8 @@ class FakeGitHubClient:
     comments: list[FakeComment] = field(default_factory=list)
     # Calls in order, for assertions: (method, repo, issue_number, value).
     calls: list[tuple[str, str, int | None, str]] = field(default_factory=list)
+    # repo (lowercase) -> installation id (add_repo sets FAKE_INSTALLATION_ID).
+    installations: dict[str, int] = field(default_factory=dict)
     _failures: list[GitHubError] = field(default_factory=list)
 
     # --- test helpers -------------------------------------------------------------------------
@@ -33,6 +37,7 @@ class FakeGitHubClient:
     def add_repo(self, full_name: str, repo_id: int, default_branch: str = "main") -> GitHubRepo:
         repo = GitHubRepo(id=repo_id, full_name=full_name, default_branch=default_branch)
         self.repos[full_name.lower()] = repo
+        self.installations.setdefault(full_name.lower(), FAKE_INSTALLATION_ID)
         return repo
 
     def fail_next(self, count: int = 1, *, retryable: bool = True, status: int = 502) -> None:
@@ -88,6 +93,13 @@ class FakeGitHubClient:
         if repo is None:
             raise GitHubError(f"repository {full_name} not found", status=404, retryable=False)
         return repo
+
+    async def get_installation_id(self, full_name: str) -> int:
+        check_repo(full_name)
+        installation = self.installations.get(full_name.lower())
+        if installation is None:
+            raise GitHubError(f"no installation for {full_name}", status=404, retryable=False)
+        return installation
 
     async def aclose(self) -> None:
         return None

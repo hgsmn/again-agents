@@ -195,6 +195,11 @@ class GitHubAppClient:
             default_branch=str(data.get("default_branch") or "main"),
         )
 
+    async def get_installation_id(self, full_name: str) -> int:
+        check_repo(full_name)
+        async with self._lock:
+            return await self._installation_id(full_name)
+
     async def aclose(self) -> None:
         if self._owns_http:
             await self._http.aclose()
