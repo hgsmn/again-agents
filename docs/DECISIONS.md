@@ -319,3 +319,6 @@ Applique-les sans attendre de validation ; elles sont faciles à changer ensuite
   même après un refus. Le lien vers la tâche d'origine n'est affiché que pour une entrée du projet courant (une entrée
   d'équipe peut venir d'un autre projet). Les titres markdown d'un contenu sont rendus en gras, pour ne pas casser la
   hiérarchie des titres de l'écran. Le badge des propositions relit la liste filtrée (pas de compteur dédié côté API).
+- **2026-12-20, T28** — Derrière l'ingress Onyxia, le serveur de dev Vite refuse un en-tête Host inconnu (403) :
+  `DEV_ALLOWED_HOSTS` (liste séparée par des virgules, `.domaine` pour les sous-domaines) l'autorise explicitement,
+  plutôt que d'accepter tous les hôtes. Le front relaie `/api` : seul le port 5173 est à ouvrir.

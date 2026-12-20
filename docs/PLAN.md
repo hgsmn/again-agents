@@ -185,7 +185,7 @@ GitHub testée avec des fakes. M9 (OpenShell réel) et M10 (déploiement) vienne
 - [x] **T27 — Écran Mémoire** (SPEC §8.4)
   *Acceptation* : tests de composants (liste, filtres, approuver, archiver, promouvoir, badge des propositions).
 
-- [ ] **T28 — Démo de bout en bout dans le pod**
+- [x] **T28 — Démo de bout en bout dans le pod**
   `make dev` lance backend (`AUTH_MODE=dev`, `RUNTIME=fake`, `FAKE_SIMULATE_PR=true`), service de mémoire et front
   (Vite sur `0.0.0.0`). Test d'intégration backend : tâche créée via l'API → `todo → running → review → done`
   avec le fake, puis épisode en mémoire. Section « Démarrer sur Onyxia » dans `README.md`

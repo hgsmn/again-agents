@@ -246,3 +246,15 @@
   (`status=proposed&status=approved`), comme FastAPI les attend.
 - Tests : `memoryRules.test.ts`, `params.test.ts`, `MemoryScreen.test.tsx` (liste, filtres, approuver, archiver,
   promouvoir, erreurs, boîte de dialogue, badge). Vérifié dans un navigateur sur le backend de dev.
+
+## 2026-12-20 — T28 Démo de bout en bout
+
+- Fait : `tests/test_demo_scenario.py` : l'app tourne avec son vrai lifespan (runtime, GitHub simulé, boucles du
+  scheduler et de l'outbox construits depuis les réglages de `make dev`, durées raccourcies) ; le test n'appelle que l'API.
+  Tâche créée (auth dev) → `todo → running → review → done` avec le runtime simulé seul (PR ouverte puis fusionnée par le fake), transitions vérifiées dans l'historique, épisode
+  approuvé lu par l'API mémoire, sandbox supprimée et caverne vide ensuite.
+- `make dev` remplissait déjà le critère (T23) ; ajout de `DEV_ALLOWED_HOSTS` pour que Vite accepte le domaine du port
+  personnalisé Onyxia (sinon 403). Section « Démarrer sur Onyxia » dans `README.md`.
+- `scripts/dev.sh` : `exec npm run dev`, pour que l'arrêt de `make dev` stoppe bien Vite.
+- Corrigé : le job front de la CI enchaînait lint et format en une étape, ce que `test_ci_workflow.py` refusait
+  depuis T23 ; deux étapes séparées.

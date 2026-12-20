@@ -67,7 +67,11 @@ jobs:
       - name: Lint
         if: steps.detect.outputs.present == 'true'
         working-directory: frontend
-        run: npm run lint && npm run format:check
+        run: npm run lint
+      - name: Format
+        if: steps.detect.outputs.present == 'true'
+        working-directory: frontend
+        run: npm run format:check
       - name: Test
         if: steps.detect.outputs.present == 'true'
         working-directory: frontend

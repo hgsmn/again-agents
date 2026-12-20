@@ -25,7 +25,8 @@ pids+=($!)
 
 if [ -f "$ROOT/frontend/package.json" ]; then
   # Front in dev auth mode: sends X-Dev-* headers, matching the backend AUTH_MODE=dev.
-  (cd "$ROOT/frontend" && VITE_AUTH_MODE=dev npm run dev -- --host 0.0.0.0 --port 5173) &
+  # exec: the recorded pid is npm's own, so cleanup stops it instead of only the subshell.
+  (cd "$ROOT/frontend" && VITE_AUTH_MODE=dev exec npm run dev -- --host 0.0.0.0 --port 5173) &
   pids+=($!)
 fi
 
