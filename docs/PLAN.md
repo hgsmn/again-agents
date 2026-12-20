@@ -129,7 +129,7 @@ GitHub testée avec des fakes. M9 (OpenShell réel) et M10 (déploiement) vienne
   ni la clé LiteLLM ni le jeton mémoire n'apparaissent en base ou dans les logs — seule l'empreinte du jeton est en base) ;
   tests `respx` de l'adaptateur LiteLLM.
 
-- [ ] **T19 — Image d'agent**
+- [x] **T19 — Image d'agent**
   `agent-image/Dockerfile` (base Node + git + gh + Claude Code CLI ; utilisateur non root) et `agent-image/run.sh` :
   configure git, clone `REPO_FULL_NAME`, crée `BRANCH_NAME`, déclare le serveur MCP de mémoire
   (`claude mcp add --transport http memory "$MEMORY_MCP_URL" --header "Authorization: Bearer $MEMORY_TOKEN"`,

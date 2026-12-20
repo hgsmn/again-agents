@@ -161,3 +161,12 @@
   travail partiel, MCPoral absent/présent/en échec, aucun secret en base ni dans les logs, création par l'API en
   arrière-plan, reprise des projets `pending`) ; `test_litellm_admin.py` (respx).
 - Reste : client d'admin OpenShell réel (T29).
+
+## 2026-12-20 — T19 Image d'agent
+
+- Fait : `agent-image/Dockerfile` (non root, aucun secret, CLI épinglé) et `agent-image/run.sh` (validation des entrées,
+  identité git, clone, branche nouvelle ou reprise, serveurs MCP `project-memory` et `tools` si `MCP_URL`, agent en mode
+  non interactif vers LiteLLM, code de sortie propagé). Binaire natif du CLI ajouté aux binaires autorisés de la policy.
+- Tests : `bash -n` + shellcheck (installé par `pip install shellcheck-py`), `tests/test_agent_image.py` (stubs).
+  Dockerfile relu par le sous-agent reviewer ; l'image sera construite par la CI (T31).
+- Reste (T29) : noms des variables de credentials et substitution du placeholder GitHub par le proxy OpenShell.

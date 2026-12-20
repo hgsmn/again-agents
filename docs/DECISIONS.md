@@ -213,3 +213,19 @@ Applique-les sans attendre de validation ; elles sont faciles à changer ensuite
   (chaque provider est lié à son hôte). Le verrou de la ligne projet est tenu pendant les appels externes : un ajout de
   dépôt concurrent attend la fin du provisioning (acceptable vu la fréquence). Le client OpenShell réel (T29) ne doit
   mettre aucun credential dans ses messages d'exception (les traces sont journalisées).
+- **2026-12-20, T19** — Image d'agent : `node:22-bookworm-slim`, git/curl/python3 par apt, `gh` par le dépôt apt de GitHub,
+  Claude Code CLI épinglé (`CLAUDE_CODE_VERSION=2.1.352`, tag `stable` au 2026-12-20), utilisateur `agent` (uid 10001),
+  `COPY --chmod` (BuildKit requis en T31). Depuis la 2.1.x le paquet npm installe un **binaire natif**
+  (`/usr/local/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe`) et non un script node : ajouté à
+  `DEFAULT_AGENT_BINARIES` (la validation des chemins accepte désormais `@`). À revérifier à chaque montée de version.
+- **2026-12-20, T19** — Noms des variables de credentials attendues dans la sandbox (placeholders des providers OpenShell),
+  à confirmer en T29 : `LLM_API_KEY` (→ `ANTHROPIC_AUTH_TOKEN`), `MEMORY_TOKEN`, `MCP_TOKEN` (optionnel), `GH_TOKEN`
+  (repli `GITHUB_TOKEN` ; recopié en `GH_ENTERPRISE_TOKEN` hors github.com). git obtient le jeton via `gh auth setup-git`
+  (HTTP Basic, donc placeholder encodé en base64) : vérifier en T29 que le proxy OpenShell sait le substituer, sinon passer
+  par un en-tête `Authorization: Bearer` (`http.extraHeader`).
+- **2026-12-20, T19** — Le serveur MCP de mémoire est déclaré sous le nom `project-memory` (DECISIONS T14, nom utilisé par le
+  prompt) et non `memory` comme dans l'exemple de PLAN T19. Le prompt est passé à `claude -p` sur l'entrée standard
+  (un prompt commençant par `-` ne peut pas être lu comme une option). Relance : si `BRANCH_NAME` existe sur le dépôt
+  distant, l'agent repart de cette branche ; une erreur de `git ls-remote` autre que « absente » arrête le run (code 2,
+  comme toute entrée invalide). `run.sh` est testé avec des commandes `git`/`gh`/`claude` factices
+  (`tests/test_agent_image.py`, shellcheck si installé).
