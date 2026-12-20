@@ -27,7 +27,9 @@ export type ComponentKey =
     | import("@/components/board/TaskCard").I18n
     | import("@/components/board/NewTaskDialog").I18n
     | import("@/components/board/RelaunchDialog").I18n
-    | import("@/components/board/TaskDetailPanel").I18n;
+    | import("@/components/board/TaskDetailPanel").I18n
+    | import("@/components/cave/CaveView").I18n
+    | import("@/routes/cave").I18n;
 
 export type Translations<L extends Language> = GenericTranslations<
     ComponentKey,

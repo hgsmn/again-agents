@@ -178,7 +178,7 @@ GitHub testée avec des fakes. M9 (OpenShell réel) et M10 (déploiement) vienne
   *Acceptation* : tests de `boardRules.ts` (colonnes, cibles autorisées), du formulaire de création et de la boîte
   de relance (retour obligatoire depuis `review`).
 
-- [ ] **T26 — Vue jeu** (SPEC §8.3)
+- [x] **T26 — Vue jeu** (SPEC §8.3)
   Scène PixiJS dans un composant isolé (`CaveScene`), logique dans `caveModel.ts`.
   *Acceptation* : tests de `caveModel.ts` ; `?demo=1` affiche des agents sans backend ; build OK.
 

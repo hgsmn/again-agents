@@ -1,6 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ComingSoon } from "@/components/ComingSoon";
+import { CaveView } from "@/components/cave/CaveView";
+import { validateCaveSearch } from "@/components/cave/caveSearch";
 
 export const Route = createFileRoute("/projects/$projectId/cave")({
-    component: ComingSoon
+    validateSearch: validateCaveSearch,
+    component: ProjectCavePage
 });
+
+function ProjectCavePage() {
+    const { projectId } = Route.useParams();
+    const { demo } = Route.useSearch();
+
+    return <CaveView projectId={projectId} demo={demo === true} />;
+}

@@ -177,6 +177,30 @@ export const translations: Translations<"en"> = {
         "detail pull request": "PR",
         "detail detail": "Detail"
     },
+    CavePage: {
+        title: "Agents' cave"
+    },
+    CaveView: {
+        demo: "Demo",
+        count: ({ count }) =>
+            count === 0
+                ? "No agent at work"
+                : count === 1
+                  ? "1 agent at work"
+                  : `${count} agents at work`,
+        list: ({ count }) => `Agent list (${count})`,
+        empty: "Nobody in the cave yet.",
+        loading: "Loading the cave…",
+        "refresh failed": ({ message }) => `Refresh failed, showing the last data. ${message}`,
+        unavailable:
+            "Your browser cannot show the cave (WebGL unavailable). The agent list below stays up to date.",
+        project: ({ project }) => `Project: ${project}`,
+        duration: ({ duration }) => `For ${duration}`,
+        "activity starting": "arriving",
+        "activity working": "digging",
+        "activity waiting_review": "waiting for review",
+        "activity blocked": "blocked"
+    },
     HomePage: {
         title: "Projects"
     },

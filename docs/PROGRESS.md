@@ -226,3 +226,12 @@
 - Tests : `boardRules.test.ts` (colonnes, cibles autorisées, `planDrop`), formulaire de création, boîte de relance,
   tableau, panneau de détail (markdown sûr, actions), résumé des événements. Vérifié aussi dans un navigateur.
 - Reste : le câblage `onDragEnd` n'a pas de test de composant (jsdom ne calcule pas de géométrie) ; `planDrop` est testé.
+
+## 2026-12-20 — T26 Vue jeu
+
+- Fait : `components/cave/` : `caveModel.ts` (arrivées et départs interpolés, emplacements stables, animations par
+  activité, étincelles, équipe de démo), `CaveScene.tsx` (PixiJS v8 chargé à la demande, mineurs ronds originaux à
+  lampe frontale, bulle au survol, clic vers le détail de la tâche), `CaveView.tsx` (rafraîchissement 3 s, liste
+  textuelle des agents), routes `/cave` et `/projects/$projectId/cave`, `?demo=1` sans backend.
+- Tests : `caveModel.test.ts`, `CaveView.test.tsx` (scène simulée : filtre par projet, clic, liste, démo sans appel).
+  Vérifié dans un navigateur : démo sans backend, et caverne réelle (tâche créée → mineur → clic → détail).

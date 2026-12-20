@@ -305,4 +305,9 @@ Applique-les sans attendre de validation ; elles sont faciles à changer ensuite
 - **2026-12-20, T25** — Le détail d'une tâche est un paramètre de recherche `?task=<id>` de la route du kanban, ce qui
   permet à la caverne (T26) d'y renvoyer. Rôle libre dans le formulaire (`worker` par défaut, suggestions `worker`,
   `reviewer`), l'API n'exposant pas de liste de profils.
+- **2026-12-20, T26** — Caverne : coordonnées normalisées dans `caveModel.ts`, emplacements fixes sur trois corniches
+  (un mineur ne bouge pas quand d'autres arrivent ou partent), entrée et sortie par un tunnel à gauche en 1,5 s ; un
+  mineur qui revient pendant sa sortie repart de là où il est. PixiJS est chargé à la demande (bloc séparé) ; sans
+  WebGL, un message remplace la scène et la liste textuelle des agents reste disponible. En démo, les mineurs ne sont
+  pas cliquables (tâches fictives).
 

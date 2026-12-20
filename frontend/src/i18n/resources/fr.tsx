@@ -180,6 +180,31 @@ export const translations: Translations<"fr"> = {
         "detail pull request": "PR",
         "detail detail": "Détail"
     },
+    CavePage: {
+        title: "Caverne des agents"
+    },
+    CaveView: {
+        demo: "Démo",
+        count: ({ count }) =>
+            count === 0
+                ? "Aucun agent au travail"
+                : count === 1
+                  ? "1 agent au travail"
+                  : `${count} agents au travail`,
+        list: ({ count }) => `Liste des agents (${count})`,
+        empty: "Personne dans la caverne pour l'instant.",
+        loading: "Chargement de la caverne…",
+        "refresh failed": ({ message }) =>
+            `Rafraîchissement impossible, affichage des dernières données. ${message}`,
+        unavailable:
+            "Votre navigateur ne peut pas afficher la caverne (WebGL indisponible). La liste des agents ci-dessous reste à jour.",
+        project: ({ project }) => `Projet : ${project}`,
+        duration: ({ duration }) => `Depuis ${duration}`,
+        "activity starting": "arrive",
+        "activity working": "creuse",
+        "activity waiting_review": "attend la revue",
+        "activity blocked": "bloqué"
+    },
     HomePage: {
         title: "Projets"
     },
