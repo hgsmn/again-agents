@@ -1,13 +1,14 @@
 """Orchestrator FastAPI application (API + background loops)."""
 
 import asyncio
+import hashlib
 import logging
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
-from sqlalchemy.ext.asyncio import AsyncEngine
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from app.api.errors import install_error_handlers
 from app.api.router import api_router
@@ -17,11 +18,12 @@ from app.db.migrate import is_up_to_date
 from app.db.session import make_engine, make_sessionmaker
 from app.github.factory import build_github_client
 from app.github.ports import GitHubClient
+from app.github.webhooks import WebhookProcessor, fake_pr_payload
 from app.github.worker import OUTBOX_INTERVAL_SECONDS, OutboxWorker, run_outbox_loop
 from app.logs import configure_logging
 from app.provisioning.ports import FakeProvisioner, ProjectProvisioner
 from app.runtime.factory import build_runtime
-from app.runtime.fake import FakeRuntime
+from app.runtime.fake import FakePrEvent, FakeRuntime
 from app.runtime.ports import SandboxRuntime
 from app.scheduler.loop import adopt_active_runs, run_scheduler_loop
 from app.scheduler.service import Scheduler
@@ -83,7 +85,9 @@ def create_app(
         sessionmaker = application.state.sessionmaker
         if settings.scheduler_enabled and engine is not None and sessionmaker is not None:
             if application.state.runtime is None:
-                owned_runtime = application.state.runtime = build_runtime(settings)
+                owned_runtime = application.state.runtime = build_runtime(
+                    settings, pr_hook=_fake_pr_hook(application, sessionmaker)
+                )
             sandbox_runtime = application.state.runtime
             if isinstance(sandbox_runtime, FakeRuntime):
                 try:
@@ -136,6 +140,32 @@ def create_app(
         return JSONResponse({"status": "ready"})
 
     return app
+
+
+def _fake_pr_hook(
+    application: FastAPI, sessionmaker: async_sessionmaker[AsyncSession]
+) -> Callable[[FakePrEvent], Awaitable[None]]:
+    """Feed the fake runtime's simulated PRs through the webhook processing (dev demo)."""
+
+    async def hook(event: FakePrEvent) -> None:
+        settings: Settings = application.state.settings
+        name, payload = fake_pr_payload(
+            action=event.action,
+            pr_number=event.pr_number,
+            repo_full_name=event.spec.env["REPO_FULL_NAME"],
+            branch=event.spec.env["BRANCH_NAME"],
+        )
+        processor = WebhookProcessor(application.state.github, settings.github_trigger_label)
+        key = f"{event.spec.name}/{event.pr_number}/{event.action}"
+        async with sessionmaker() as session, session.begin():
+            await processor.process(
+                session,
+                delivery_id="fake-" + hashlib.sha256(key.encode()).hexdigest()[:48],
+                event=name,
+                payload=payload,
+            )
+
+    return hook
 
 
 app = create_app()

@@ -168,3 +168,21 @@ Applique-les sans attendre de validation ; elles sont faciles à changer ensuite
   transaction, un commit raté après l'appel peut doubler un commentaire. Échec définitif → `failed` + événement
   `github_synced` (`data.status = "failed"`, action, erreur) ; les succès n'écrivent pas d'événement (bruit dans
   l'historique). Les lignes déjà en file partent même si `github_sync_enabled` est désactivé ensuite.
+- **2026-12-20, T17** — Webhooks : réponses `200 {"status": "processed"|"duplicate"}` et `202 {"status": "ignored", "detail"}` ;
+  en-têtes `X-GitHub-Event`/`X-GitHub-Delivery` absents ou corps non JSON → 400 (après la vérification de signature) ;
+  sans `GITHUB_WEBHOOK_SECRET` configuré, tout est refusé en 401. La livraison est enregistrée (`INSERT … ON CONFLICT DO
+  NOTHING`) dans la transaction de ses effets ; une erreur inattendue renvoie 500 et n'enregistre rien, ce qui permet de
+  relivrer depuis GitHub. Endpoint absent du schéma OpenAPI (inutile au front).
+- **2026-12-20, T17** — `issues.labeled` est ignoré si `github_sync_enabled` est faux pour le projet ; les événements de PR
+  restent traités (ils font avancer le cycle de vie des tâches créées dans le kanban). La vérification de droits
+  (`get_permission`) est bornée à 5 s au total (installation + jeton + appel peuvent s'enchaîner) ; dépassement ou erreur
+  GitHub → aucune tâche. Titre tronqué à 200 caractères (titre vide → `Issue #<n>`), corps à 20 000, `body: null` → `""`.
+- **2026-12-20, T17** — Une issue n'a qu'une tâche (`github_issue_node_id` unique) : retirer puis reposer le label après
+  annulation ne recrée pas de tâche ; il faut relancer depuis le kanban ou ouvrir une nouvelle issue.
+- **2026-12-20, T17** — `issues.edited` ne met à jour que titre et description d'une tâche `todo`, sans événement de tâche.
+  `pull_request.opened` exige que la PR soit sur le dépôt de la tâche ; `closed` ne s'applique qu'à une tâche en `review`.
+  Événements `pr_opened`, `pr_merged`/`pr_closed` écrits en plus du `status_changed`. L'épisode de mémoire sur fusion
+  (§10.4) est reporté à T22 (pas encore de store de mémoire).
+- **2026-12-20, T17** — Runtime fake : les PR simulées passent par le même `WebhookProcessor` (charge utile synthétique sans
+  `repository.id`, retrouvée par nom ; id de livraison = hachage de sandbox, numéro de PR et action), sans HTTP ni
+  signature. Un dépôt est retrouvé par nom quand l'id est absent (seul cas : le fake) ou quand son id stocké vaut 0.

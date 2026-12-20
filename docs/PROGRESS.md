@@ -140,3 +140,14 @@
 - Tests : `test_github_client.py` (respx : JWT signé, cache et renouvellement, 401, classement des erreurs, chemins
   refusés), `test_outbox_worker.py` (succès, retry, échec définitif, erreur non retentable, ordre, concurrence, boucle).
 - Reste : webhooks entrants et scénario complet (T17). Décisions : voir DECISIONS (T16).
+
+## 2026-12-20 — T17 Webhooks
+
+- Fait : `app/github/webhooks.py` (`verify_signature`, `WebhookProcessor` : tableau de SPEC §7.1, dédoublonnage des
+  livraisons, repli sur le nom pour les dépôts d'id 0), `POST /api/webhooks/github` (`app/api/webhooks.py`), PR simulées du
+  `FakeRuntime` injectées dans le même traitement (`_fake_pr_hook` dans `app/main.py`).
+- Tests : `test_webhooks.py` (signature, rejeu, dépôt inconnu, chaque ligne du tableau, droits insuffisants, délai de
+  vérification des droits), `test_github_scenario.py` (issue → tâche → exécution → PR → `review` → fusion → `done`, labels
+  sortants vérifiés ; label sans droit d'écriture → aucune tâche).
+- Environnement : session cloud sans CNPG ; tests lancés sur un PostgreSQL 16 local (`DATABASE_URL`/`TEST_DATABASE_URL`
+  exportées). Reste : épisode de mémoire sur fusion (T22).

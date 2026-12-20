@@ -115,7 +115,7 @@ GitHub testée avec des fakes. M9 (OpenShell réel) et M10 (déploiement) vienne
   *Acceptation* : tests `respx` (JWT d'application signé, cache et renouvellement du jeton d'installation) ;
   tests du worker (succès, retry, échec définitif).
 
-- [ ] **T17 — Webhooks** (SPEC §7.1)
+- [x] **T17 — Webhooks** (SPEC §7.1)
   *Acceptation* : un test par ligne du tableau de SPEC §7.1 ; signature invalide → 401 ; livraison rejouée → ignorée ;
   label posé sans droit d'écriture → pas de tâche ; scénario complet issue → tâche → exécution (fake) → PR → `review`
   → fusion → `done`, avec labels sortants vérifiés.
