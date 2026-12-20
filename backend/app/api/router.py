@@ -2,10 +2,11 @@
 
 from fastapi import APIRouter
 
-from app.api import agents, me, projects, tasks
+from app.api import agents, me, projects, tasks, webhooks
 
 api_router = APIRouter(prefix="/api")
 api_router.include_router(me.router)
 api_router.include_router(projects.router)
 api_router.include_router(tasks.router)
 api_router.include_router(agents.router)
+api_router.include_router(webhooks.router)
