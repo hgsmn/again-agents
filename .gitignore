@@ -28,3 +28,6 @@ logs/
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Front: public VITE_* declarations (vite-envs), no secret
+!frontend/.env

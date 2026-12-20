@@ -277,3 +277,15 @@ Applique-les sans attendre de validation ; elles sont faciles à changer ensuite
 - **2026-12-20, T22** — Un humain peut changer le `kind` d'une entrée (journalisé) et réapprouver une entrée `archived`
   (l'archivage n'est pas une suppression). `PATCH` atteint aussi une entrée expirée (pour la réapprouver ou l'archiver),
   alors que `GET` les masque. Toute erreur à l'écriture d'un épisode (garde-fous ou base) n'annule que son savepoint.
+- **2026-12-20, T23** — Front : npm (lockfile `package-lock.json`) au lieu de yarn du starter, pour suivre `make setup`
+  (`npm ci`) ; Dockerfile du front passé à `npm ci` / `npm run build`. DPoP retiré du client oidc-spa (jeton Bearer
+  simple, SPEC §3.1).
+- **2026-12-20, T23** — `frontend/.env` est versionné (exception dans `.gitignore`) : c'est le fichier de déclaration des
+  variables publiques `VITE_*` de vite-envs, sans aucun secret ; les surcharges locales vont dans `.env.local` (ignoré).
+- **2026-12-20, T23** — Authentification du front : `VITE_AUTH_MODE=oidc` par défaut ; sans `VITE_OIDC_ISSUER_URI`,
+  oidc-spa est simulé. `make dev` lance le front avec `VITE_AUTH_MODE=dev` (en-têtes `X-Dev-User`, `X-Dev-Groups`,
+  `X-Dev-Admin`, mêmes valeurs par défaut que le backend). `VITE_API_URL` vide = même origine (proxy Vite `/api` en dev,
+  ingress en prod).
+- **2026-12-20, T23** — `openapi.json` et `src/api/client.gen.ts` sont versionnés (le front se construit sans backend) et
+  régénérés par `make api-client` ; ils sont exclus de Prettier/ESLint au besoin.
+

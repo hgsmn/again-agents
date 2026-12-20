@@ -198,3 +198,13 @@
   secret ; échec sans effet sur la fusion), `test_memory_api.py` (liste, création, approbation, archivage, promotion
   refusée depuis `proposed`, 404 inter-équipes), épisode vérifié dans `test_webhooks.py` et le scénario GitHub.
 - Jalon M7 terminé. Reste : front (M8), OpenShell réel (T29), déploiement (M10).
+
+## 2026-12-20 — T23 Fork du starter
+
+- Fait : `frontend/` copié de `vite-insee-starter` (sans historique), démo « todos », chat et page MUI retirées ; mutator
+  Orval (`src/api/axiosInstance.ts`, en-têtes calculés par `authHeaders.ts`), mode `VITE_AUTH_MODE=dev` (`X-Dev-*`),
+  proxy Vite `/api`, client généré `src/api/client.gen.ts` versionné avec `openapi.json`.
+- Tests : `authHeaders.test.ts`, `authMode.test.ts`, présence des opérations des tâches dans le client généré.
+  `make lint` inclut `npm run format:check` ; la CI front construit aussi l'application (Node 22).
+- Outillage : npm 10 plante à la résolution initiale des peer deps (`edgesOut`), le lockfile a été créé avec `npx npm@11 install` ;
+  `npm ci` fonctionne ensuite avec npm 10. Reste : T24 à T28.
