@@ -66,14 +66,15 @@ def check_entry(title: str, content: str, tags: Iterable[str]) -> list[str]:
             "validation_error", f"content must be at most {CONTENT_MAX} characters"
         )
     unique = list(dict.fromkeys(tags))
+    # Secrets first: later messages must never echo a value that could be one.
+    check_no_secret(title, content, *unique)
     if len(unique) > TAGS_MAX:
         raise MemoryGuardError("validation_error", f"at most {TAGS_MAX} tags")
-    for tag in unique:
+    for index, tag in enumerate(unique):
         if not _TAG.fullmatch(tag):
             raise MemoryGuardError(
-                "validation_error", f"invalid tag {tag!r} (expected [a-z0-9-]{{1,30}})"
+                "validation_error", f"invalid tag at index {index} (expected [a-z0-9-]{{1,30}})"
             )
-    check_no_secret(title, content, *unique)
     return unique
 
 

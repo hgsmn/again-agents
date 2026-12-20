@@ -44,9 +44,9 @@ TEST_LOCK_KEY = SCHEDULER_LOCK_KEY + 1
 TABLES = (
     "task_events",
     "github_outbox",
-    "runs",
-    "memory_entries",
+    "memory_entries",  # references runs and tasks
     "memory_tokens",
+    "runs",
     "tasks",
     "repositories",
     "webhook_deliveries",

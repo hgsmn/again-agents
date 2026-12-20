@@ -149,7 +149,7 @@ GitHub testée avec des fakes. M9 (OpenShell réel) et M10 (déploiement) vienne
   autre équipe invisible) ; un test par motif de secret refusé et des faux positifs évités (texte normal, URL) ;
   test de la limite de débit.
 
-- [ ] **T21 — Service MCP de mémoire** (SPEC §10.2, §10.6)
+- [x] **T21 — Service MCP de mémoire** (SPEC §10.2, §10.6)
   `app/memory_main.py` : application séparée, serveur MCP Streamable HTTP sur `/mcp` (SDK Python `mcp`),
   authentification par jeton de projet, outils `memory_search`, `memory_read`, `memory_write`, `memory_overview`.
   *Acceptation* : tests avec un client MCP en mémoire (ou appels HTTP JSON-RPC) : jeton inconnu → 401 ;

@@ -244,3 +244,19 @@ Applique-les sans attendre de validation ; elles sont faciles à changer ensuite
   (`memory_overview` dit « du projet »). Le débit est compté en base (écritures `agent` par `source_run_id`) : deux
   écritures concurrentes d'une même exécution peuvent dépasser la limite d'une unité (le service MCP verrouillera la
   ligne `runs` en T21).
+- **2026-12-20, T21** — SDK `mcp` 2.3 (verrouillé par `uv.lock`) : `FastMCP` y est renommé `MCPServer`. Transport Streamable
+  HTTP **sans état** et réponses JSON (`stateless_http`, `json_response`) : pas d'affinité de session entre réplicas.
+  Protection DNS rebinding du SDK désactivée : chaque requête exige un jeton de projet, qu'une page tierce ne peut pas
+  fournir (et l'hôte vu par le service varie selon l'accès : Service, port-forward).
+- **2026-12-20, T21** — Authentification en deux temps : un middleware ASGI refuse en 401 (`WWW-Authenticate: Bearer`) toute
+  requête `/mcp` dont le jeton n'est pas connu, puis chaque outil résout à nouveau le projet depuis l'en-tête (pas d'état
+  partagé entre la requête HTTP et la tâche du serveur MCP). La portée (projet, équipe) vient toujours de la ligne projet
+  trouvée par l'empreinte, jamais d'un paramètre.
+- **2026-12-20, T21** — Erreurs d'outil (`isError`) au format `<code>: <message>` : `invalid_task` (tâche d'un autre projet,
+  inconnue ou sans exécution active : même réponse pour ne rien révéler), `validation_error`, `secret_detected`,
+  `rate_limited`, `not_found`. Une écriture verrouille l'exécution active (`FOR UPDATE`) : les écritures concurrentes d'une
+  même exécution sont sérialisées et la limite de débit est exacte. Pas d'OpenAPI ni de `/docs` sur ce service.
+- **2026-12-20, T21** — Le SDK MCP journalise en INFO le message de toute erreur d'outil : aucun message d'erreur ne reprend
+  une valeur envoyée par l'agent (« invalid tag at index N », « unknown kind »), et la recherche de secrets passe avant
+  les contrôles de format (testé avec `caplog`). Le middleware compare le chemin vu par le routeur (sans `root_path`) et lit
+  le premier en-tête `Authorization`, comme les outils.
