@@ -1,0 +1,30 @@
+import Axios, { type AxiosRequestConfig } from "axios";
+import { getOidc } from "@/oidc";
+import { authMode, devIdentity } from "@/authMode";
+import { authHeaders, type AuthContext } from "./authHeaders";
+
+export const axiosInstance = Axios.create({
+    baseURL: import.meta.env.VITE_API_URL || undefined
+});
+
+const authContext: AuthContext =
+    authMode === "dev"
+        ? { mode: "dev", identity: devIdentity }
+        : {
+              mode: "oidc",
+              getAccessToken: async () => {
+                  const oidc = await getOidc();
+                  return oidc.isUserLoggedIn ? oidc.getAccessToken() : undefined;
+              }
+          };
+
+axiosInstance.interceptors.request.use(async config => {
+    for (const [name, value] of Object.entries(await authHeaders(authContext))) {
+        config.headers.set(name, value);
+    }
+    return config;
+});
+
+// NOTE: Meant to be used by the Orval generated client
+export const fetch = <T>(config: AxiosRequestConfig, options?: AxiosRequestConfig): Promise<T> =>
+    axiosInstance({ ...config, ...options }).then(({ data }) => data);

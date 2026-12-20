@@ -38,7 +38,7 @@ dev:
 
 lint:
 	cd $(BACKEND) && $(UV) run ruff check . && $(UV) run ruff format --check . && $(UV) run mypy
-	@if [ -f $(FRONTEND)/package.json ]; then cd $(FRONTEND) && npm run lint; fi
+	@if [ -f $(FRONTEND)/package.json ]; then cd $(FRONTEND) && npm run lint && npm run format:check; fi
 
 test:
 	@$(LOAD_DB_ENV); cd $(BACKEND) && $(UV) run pytest

@@ -165,7 +165,7 @@ GitHub testée avec des fakes. M9 (OpenShell réel) et M10 (déploiement) vienne
 
 ## M8 — Front
 
-- [ ] **T23 — Fork du starter**
+- [x] **T23 — Fork du starter**
   Copie de `vite-insee-starter` dans `frontend/` (sans son historique Git), suppression de la démo « todos »,
   configuration de l'API (`VITE_API_URL`) et du mutator Orval avec le jeton oidc-spa ; mode dev sans OIDC
   (`VITE_AUTH_MODE=dev` qui envoie `X-Dev-User`/`X-Dev-Groups`). `make api-client` fonctionne.
