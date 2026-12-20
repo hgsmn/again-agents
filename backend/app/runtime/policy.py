@@ -21,6 +21,8 @@ DEFAULT_AGENT_BINARIES: tuple[str, ...] = (
     "/usr/bin/gh",
     "/usr/bin/node",
     "/usr/local/bin/node",
+    # Claude Code CLI (npm package shipping a native binary since 2.1.x), see agent-image/.
+    "/usr/local/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe",
     "/usr/bin/python3*",
 )
 
@@ -29,7 +31,8 @@ _REPO = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
 _LABEL = r"[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?"
 _HOST = re.compile(rf"{_LABEL}(\.{_LABEL})*")
 _SEGMENT = re.compile(r"\*\*|[A-Za-z0-9_.-]*\*?[A-Za-z0-9_.-]*")  # `**` only as a whole segment
-_BINARY = re.compile(r"(/[A-Za-z0-9_.-]+)+\*?")  # optional `*` suffix only (e.g. python3*)
+# Optional `*` suffix only (e.g. python3*); `@` for npm scopes (no glob meaning).
+_BINARY = re.compile(r"(/[A-Za-z0-9_.@-]+)+\*?")
 
 
 def _valid_path_glob(value: str) -> bool:
