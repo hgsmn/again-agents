@@ -260,3 +260,20 @@ Applique-les sans attendre de validation ; elles sont faciles à changer ensuite
   une valeur envoyée par l'agent (« invalid tag at index N », « unknown kind »), et la recherche de secrets passe avant
   les contrôles de format (testé avec `caplog`). Le middleware compare le chemin vu par le routeur (sans `root_path`) et lit
   le premier en-tête `Authorization`, comme les outils.
+- **2026-12-20, T22** — Prompt : recherche en mode `any` sur `titre + description` de la tâche, entrées `approved` du projet
+  et de l'équipe, `MEMORY_PROMPT_ENTRIES` au plus (0 = pas de mémoire) ; une tâche sans mot commun avec la mémoire reçoit
+  un bloc vide.
+- **2026-12-20, T22** — Épisode : écrit dans la transaction du webhook, après la transition vers `done`, dans un savepoint : un
+  refus des garde-fous (titre de tâche ressemblant à un secret) est journalisé et n'empêche jamais la fusion. Si le titre
+  ou le corps de la PR ressemble à un secret, le corps est remplacé par une mention « non repris ». Contenu : titre et
+  corps de la PR tronqués à 4 000 caractères, puis `Dépôt · PR #n · tentatives`. Expiration 180 jours.
+- **2026-12-20, T22** — API mémoire : `status` répétable dans `GET` (défaut `proposed` + `approved`), tri `proposed` d'abord
+  puis récence, 200 entrées au plus, entrées expirées exclues. `PATCH` : `status` ∈ {`approved`, `archived`} (retour à
+  `proposed` refusé en 422 par le schéma), promotion `scope=team` seulement si l'entrée était **déjà** `approved` avant la
+  requête (409 `invalid_memory_change` sinon, y compris « approuver et promouvoir » d'un coup) ; une entrée d'équipe ne
+  redescend pas vers un projet. Une entrée est visible (et modifiable) par tout membre de son équipe ; sinon 404. Les
+  limites de taille sont vérifiées par les garde-fous (codes `validation_error`/`secret_detected`), le schéma ne fixe que
+  des bornes larges.
+- **2026-12-20, T22** — Un humain peut changer le `kind` d'une entrée (journalisé) et réapprouver une entrée `archived`
+  (l'archivage n'est pas une suppression). `PATCH` atteint aussi une entrée expirée (pour la réapprouver ou l'archiver),
+  alors que `GET` les masque. Toute erreur à l'écriture d'un épisode (garde-fous ou base) n'annule que son savepoint.

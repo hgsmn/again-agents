@@ -156,7 +156,7 @@ GitHub testée avec des fakes. M9 (OpenShell réel) et M10 (déploiement) vienne
   écriture → `proposed` avec provenance ; `task_id` d'un autre projet ou sans exécution active → erreur ;
   lecture d'une entrée d'une autre équipe → introuvable ; l'app n'expose aucune route `/api`.
 
-- [ ] **T22 — Mémoire dans le cycle de vie** (SPEC §5.7, §10.3, §10.4)
+- [x] **T22 — Mémoire dans le cycle de vie** (SPEC §5.7, §10.3, §10.4)
   Injection des entrées approuvées dans le prompt au démarrage d'une exécution ; épisode écrit à la fusion d'une PR ;
   endpoints humains de SPEC §5.7.
   *Acceptation* : test du prompt (seulement des `approved`, bloc délimité, limite respectée) ; scénario

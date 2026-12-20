@@ -12,7 +12,7 @@ from sqlalchemy import ColumnElement, Select, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.models import CurrentUser, normalize_group
-from app.db.models import Project, Run, Task, Team
+from app.db.models import MemoryEntry, Project, Run, Task, Team
 
 
 class NotFound(LookupError):
@@ -96,3 +96,16 @@ async def get_visible_run(session: AsyncSession, user: CurrentUser, run_id: uuid
     if run is None:
         raise NotFound("run")
     return run
+
+
+async def get_visible_memory_entry(
+    session: AsyncSession, user: CurrentUser, entry_id: uuid.UUID
+) -> MemoryEntry:
+    """A memory entry is visible with its team (project- and team-scope entries alike)."""
+    entry = await session.get(MemoryEntry, entry_id)
+    if entry is None:
+        raise NotFound("memory entry")
+    team = await session.get(Team, entry.team_id)
+    if team is None or not can_see_team(user, team):
+        raise NotFound("memory entry")
+    return entry

@@ -31,6 +31,7 @@ from app.db.models import (
 from app.domain.task_creation import create_task
 from app.domain.tasks import Actor, transition
 from app.github.ports import GitHubClient, GitHubError, has_write_access
+from app.memory.episodes import write_episode
 
 logger = logging.getLogger(__name__)
 
@@ -291,8 +292,14 @@ class WebhookProcessor:
             )
         )
         if merged:
-            # The memory episode (SPEC §10.4) is written here once the memory store exists (T22).
             await transition(session, task, TaskStatus.done, actor)
+            await write_episode(
+                session,
+                task=task,
+                pr_title=_str(pr.get("title")),
+                pr_body=_str(pr.get("body")),
+                pr_number=number,
+            )
         else:
             await transition(
                 session, task, TaskStatus.needs_decision, actor, reason="PR fermée sans fusion"
@@ -311,6 +318,8 @@ def fake_pr_payload(
         "pull_request": {
             "number": pr_number,
             "html_url": f"https://github.com/{repo_full_name}/pull/{pr_number}",
+            "title": f"Agent work on {branch}",
+            "body": "Simulated pull request (fake runtime).",
             "head": {"ref": branch},
             "merged": action == "merged",
         },
