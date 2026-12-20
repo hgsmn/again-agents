@@ -36,6 +36,15 @@ export const translations: Translations<"fr"> = {
         loading: "Chargement…",
         error: "Une erreur est survenue."
     },
+    RunStatus: {
+        creating: "création",
+        running: "en cours",
+        succeeded: "réussie",
+        failed: "échouée",
+        lost: "perdue",
+        timeout: "délai dépassé",
+        deleted: "supprimée"
+    },
     TaskStatus: {
         todo: "À faire",
         running: "En cours",
@@ -79,6 +88,97 @@ export const translations: Translations<"fr"> = {
         board: "Kanban",
         cave: "Caverne",
         memory: "Mémoire"
+    },
+    Board: {
+        "move task": ({ task }) => `Déplacer la tâche ${task}`,
+        "cancel confirm": ({ task }) =>
+            `Annuler la tâche ${task} ? Son exécution en cours sera arrêtée.`,
+        "refresh failed": ({ message }) =>
+            `Rafraîchissement impossible, affichage des dernières données. ${message}`,
+        loading: "Chargement des tâches…",
+        error: "Impossible de charger les tâches",
+        "new task": "Nouvelle tâche",
+        cancelled: ({ count }) => `Annulées (${count})`,
+        instructions:
+            "Pour déplacer une tâche, appuyez sur espace, déplacez-la avec les flèches, puis appuyez de nouveau sur espace pour la déposer, ou sur Échap pour annuler.",
+        "announce start": ({ task }) => `Tâche ${task} saisie.`,
+        "announce over": ({ task, column }) => `Tâche ${task} au-dessus de la colonne ${column}.`,
+        "announce end": ({ task }) => `Tâche ${task} déposée.`,
+        "announce cancel": ({ task }) => `Déplacement de la tâche ${task} annulé.`
+    },
+    TaskCard: {
+        issue: ({ number }) => `Issue GitHub #${number}`,
+        "pull request": ({ number }) => `PR #${number}`,
+        attempts: ({ count }) => (count === 1 ? "1 tentative" : `${count} tentatives`),
+        "activity starting": "démarre",
+        "activity working": "travaille",
+        "activity waiting_review": "attend la revue",
+        "activity blocked": "bloqué"
+    },
+    NewTaskDialog: {
+        "dialog title": "Nouvelle tâche",
+        title: "Titre",
+        "title missing": "Le titre est obligatoire.",
+        description: "Description",
+        "description hint": "Markdown. Ce que l'agent doit faire, et comment vérifier le résultat.",
+        repository: "Dépôt",
+        "repository missing": "Choisissez un dépôt.",
+        "no repository": "Ce projet n'a pas encore de dépôt : ajoutez-en un avant de créer une tâche.",
+        role: "Rôle de l'agent",
+        "role hint": "Minuscules, chiffres et tirets (par exemple worker).",
+        "role invalid": "Rôle invalide : minuscules, chiffres et tirets, 40 caractères au plus.",
+        error: "La création a échoué.",
+        cancel: "Annuler",
+        submit: "Créer la tâche"
+    },
+    RelaunchDialog: {
+        title: ({ number }) => `Relancer la tâche #${number}`,
+        "feedback required": "Retour pour l'agent (obligatoire)",
+        "feedback optional": "Retour pour l'agent (facultatif)",
+        "feedback hint":
+            "Ce qui ne va pas et ce qu'il faut changer : l'agent le reçoit dans son prompt.",
+        "feedback missing": "Un retour est obligatoire pour relancer une tâche en review.",
+        error: "La relance a échoué.",
+        cancel: "Annuler",
+        submit: "Relancer"
+    },
+    TaskDetailPanel: {
+        close: "Fermer",
+        loading: "Chargement…",
+        error: "Impossible de charger la tâche.",
+        "not found": "Tâche introuvable.",
+        relaunch: "Relancer",
+        "cancel task": "Annuler la tâche",
+        "cancel confirm": ({ number }) =>
+            `Annuler la tâche #${number} ? Son exécution en cours sera arrêtée.`,
+        repository: "Dépôt",
+        branch: "Branche",
+        attempts: "Tentatives",
+        issue: "Issue GitHub",
+        "pull request": "Pull request",
+        feedback: "Dernier retour",
+        description: "Description",
+        "no description": "Pas de description.",
+        runs: "Exécutions",
+        "no runs": "Aucune exécution pour l'instant.",
+        attempt: ({ attempt }) => `Tentative ${attempt}`,
+        history: "Historique",
+        "no events": "Aucun événement.",
+        "event created": "Création",
+        "event status_changed": "Changement d'état",
+        "event run_started": "Exécution démarrée",
+        "event run_ended": "Exécution terminée",
+        "event pr_opened": "PR ouverte",
+        "event pr_merged": "PR fusionnée",
+        "event pr_closed": "PR fermée",
+        "event comment": "Commentaire",
+        "event github_synced": "Synchronisé avec GitHub",
+        "detail reason": "Raison",
+        "detail feedback": "Retour",
+        "detail attempt": "Tentative",
+        "detail run status": "Statut",
+        "detail pull request": "PR",
+        "detail detail": "Détail"
     },
     HomePage: {
         title: "Projets"

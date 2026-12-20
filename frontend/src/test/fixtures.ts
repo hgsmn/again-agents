@@ -1,4 +1,5 @@
-import type { MeOut, ProjectOut } from "@/api";
+import type { MeOut, ProjectOut, TaskOut } from "@/api";
+import { HUMAN_TRANSITIONS } from "@/components/board/boardRules";
 
 export function makeProject(overrides: Partial<ProjectOut> = {}): ProjectOut {
     const id = overrides.id ?? "11111111-1111-4111-8111-111111111111";
@@ -37,6 +38,35 @@ export function makeMe(overrides: Partial<MeOut> = {}): MeOut {
         teams: [
             { id: "22222222-2222-4222-8222-222222222222", slug: "equipe-demo", name: "Équipe démo" }
         ],
+        ...overrides
+    };
+}
+
+export function makeTask(overrides: Partial<TaskOut> = {}): TaskOut {
+    const status = overrides.status ?? "todo";
+    return {
+        id: "44444444-4444-4444-8444-444444444444",
+        project_id: "11111111-1111-4111-8111-111111111111",
+        repository_id: "33333333-3333-4333-8333-333333333333",
+        repository_full_name: "org/demo",
+        number: 1,
+        title: "Ajouter un endpoint",
+        description: "",
+        role: "worker",
+        status,
+        position: 1,
+        created_by_sub: "alice",
+        created_by_kind: "human",
+        github_issue_number: null,
+        github_issue_url: null,
+        branch_name: "agent/task-1",
+        pr_number: null,
+        pr_url: null,
+        attempts: 0,
+        feedback: null,
+        allowed_transitions: [...HUMAN_TRANSITIONS[status]],
+        created_at: "2026-12-01T10:00:00Z",
+        updated_at: "2026-12-01T10:00:00Z",
         ...overrides
     };
 }

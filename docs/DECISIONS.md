@@ -296,4 +296,13 @@ Applique-les sans attendre de validation ; elles sont faciles à changer ensuite
   dev, l'en-tête affiche « nom (dev) » sans bouton de déconnexion.
 - **2026-12-20, T24** — Tests de composants : `vi.mock("@/api/axiosInstance", () => import("@/test/apiMock"))` remplace
   le mutator Orval par une table de routes `"METHODE /url"` ; les tests affirment les libellés français.
+- **2026-12-20, T25** — Kanban : les cibles autorisées viennent de `allowed_transitions` renvoyé par l'API (mêmes règles
+  que §4.2). Réordonner calcule une `position` à mi-chemin des voisines (flottant, pas de renumérotation) avec mise à
+  jour optimiste. Déposer sur « Annulées » demande confirmation, comme le bouton du panneau. Relancer depuis
+  `needs_decision` ouvre aussi la boîte de dialogue, avec un retour facultatif.
+- **2026-12-20, T25** — Description rendue par `react-markdown` (dépendance ajoutée) sans HTML brut ; les liens s'ouvrent
+  dans un nouvel onglet et les images distantes sont affichées comme liens (pas de pixel de suivi).
+- **2026-12-20, T25** — Le détail d'une tâche est un paramètre de recherche `?task=<id>` de la route du kanban, ce qui
+  permet à la caverne (T26) d'y renvoyer. Rôle libre dans le formulaire (`worker` par défaut, suggestions `worker`,
+  `reviewer`), l'API n'exposant pas de liste de profils.
 

@@ -4,7 +4,8 @@ import { fr } from "@codegouvfr/react-dsfr";
 import { Link } from "@tanstack/react-router";
 import type { ProjectOut, ProvisioningStatus } from "@/api";
 import { declareComponentKeys, useTranslation } from "@/i18n";
-import { BOARD_STATUSES, useProvisioningStatusLabel, useTaskStatusLabel } from "@/components/labels";
+import { useProvisioningStatusLabel, useTaskStatusLabel } from "@/components/labels";
+import { BOARD_COLUMNS } from "@/components/board/boardRules";
 import { tss } from "@/tss";
 
 const BADGE_SEVERITY = {
@@ -51,7 +52,7 @@ export function ProjectCard(props: { project: ProjectOut }) {
             }
             end={
                 <ul className={classes.counts} aria-label={t("task counts")}>
-                    {BOARD_STATUSES.map(status => {
+                    {BOARD_COLUMNS.map(status => {
                         const count = project.task_counts[status] ?? 0;
                         return (
                             <li key={status}>

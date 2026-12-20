@@ -22,7 +22,12 @@ export type ComponentKey =
     | import("@/components/Header/ProjectSelect").I18n
     | import("@/components/projects/ProjectCard").I18n
     | import("@/components/projects/ProjectList").I18n
-    | import("@/components/projects/ProjectLayout").I18n;
+    | import("@/components/projects/ProjectLayout").I18n
+    | import("@/components/board/Board").I18n
+    | import("@/components/board/TaskCard").I18n
+    | import("@/components/board/NewTaskDialog").I18n
+    | import("@/components/board/RelaunchDialog").I18n
+    | import("@/components/board/TaskDetailPanel").I18n;
 
 export type Translations<L extends Language> = GenericTranslations<
     ComponentKey,

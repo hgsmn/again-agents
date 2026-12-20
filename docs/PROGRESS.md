@@ -216,3 +216,13 @@
   et nom de l'utilisateur (`/api/me`) dans l'en-tête ; écrans board, cave et mémoire en attente de T25–T27.
 - Tests : `ProjectList`, `ProjectLayout` (404, 422, erreur serveur), `ProjectSelect`, politique de retry ; réponses
   d'API simulées par `src/test/apiMock.ts` (aucun appel réseau), routeur mémoire dans `src/test/render.tsx`.
+
+## 2026-12-20 — T25 Kanban
+
+- Fait : `components/board/` : colonnes §8.2 et panneau « Annulées » repliable, cartes (numéro, rôle, dépôt, issue, PR,
+  tentatives, activité de l'agent), glisser-déposer dnd-kit (souris sur la carte, clavier par une poignée), colonnes
+  interdites grisées, relance avec retour, annulation confirmée, formulaire « Nouvelle tâche », panneau de détail
+  (`?task=`) avec description markdown, exécutions, historique ; rafraîchissement 3 s des tâches et des agents.
+- Tests : `boardRules.test.ts` (colonnes, cibles autorisées, `planDrop`), formulaire de création, boîte de relance,
+  tableau, panneau de détail (markdown sûr, actions), résumé des événements. Vérifié aussi dans un navigateur.
+- Reste : le câblage `onDragEnd` n'a pas de test de composant (jsdom ne calcule pas de géométrie) ; `planDrop` est testé.

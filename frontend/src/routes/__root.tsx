@@ -66,11 +66,8 @@ const useStyles = tss.withName({ RootComponent }).create(({ breakpointsValues, w
                 return `calc(100vw - ${fr.spacing("10v")})`;
             }
 
-            if (windowInnerWidth < breakpointsValues.xl) {
-                return "80vw";
-            }
-
-            return "60vw";
+            // Wide enough for the five kanban columns (they scroll horizontally below).
+            return "80vw";
         })()
     }
 }));

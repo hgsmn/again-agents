@@ -174,7 +174,7 @@ GitHub testée avec des fakes. M9 (OpenShell réel) et M10 (déploiement) vienne
 - [x] **T24 — Liste des projets et navigation** (SPEC §8.1)
   *Acceptation* : tests de composants (vitest + Testing Library) avec réponses d'API mockées.
 
-- [ ] **T25 — Kanban** (SPEC §8.2)
+- [x] **T25 — Kanban** (SPEC §8.2)
   *Acceptation* : tests de `boardRules.ts` (colonnes, cibles autorisées), du formulaire de création et de la boîte
   de relance (retour obligatoire depuis `review`).
 
