@@ -141,7 +141,7 @@ GitHub testée avec des fakes. M9 (OpenShell réel) et M10 (déploiement) vienne
 
 ## M7 — Mémoire partagée
 
-- [ ] **T20 — Store et garde-fous** (SPEC §2.10–2.11, §10.5)
+- [x] **T20 — Store et garde-fous** (SPEC §2.10–2.11, §10.5)
   Port `MemoryStore` et implémentation PostgreSQL : création, lecture, recherche plein texte
   (`websearch_to_tsquery('simple', …)`, `ts_rank`, tri de SPEC §10.2), expiration, portées projet et équipe ;
   module de garde-fous (secrets, tailles, débit par exécution).

@@ -229,3 +229,18 @@ Applique-les sans attendre de validation ; elles sont faciles à changer ensuite
   distant, l'agent repart de cette branche ; une erreur de `git ls-remote` autre que « absente » arrête le run (code 2,
   comme toute entrée invalide). `run.sh` est testé avec des commandes `git`/`gh`/`claude` factices
   (`tests/test_agent_image.py`, shellcheck si installé).
+- **2026-12-20, T20** — Garde-fous : motifs de secrets de §10.5 plus `ghu_`/`ghr_`, `ASIA…` (clés AWS temporaires) et clés
+  PEM OpenSSH/chiffrées ; JWT = trois segments dont les deux premiers commencent par `eyJ`. « Précédée de » : mot
+  `key|token|secret|password|passwd` (éventuellement préfixé, `api_key`, `GITHUB_TOKEN`) **terminé** par un séparateur
+  (espace, `:`, `=`, `=>`, guillemet), puis 41+ caractères hexadécimaux ou base64 **contenant au moins un chiffre** : ainsi
+  les chemins et URL (`token/refresh…`, `api_key_rotation…`) ne sont pas refusés. Expressions sans quantificateurs
+  imbriqués (temps linéaire, testé). Le message d'erreur nomme la famille, jamais le texte trouvé. Titre nettoyé
+  (`strip`) avant le contrôle de longueur ; tags dédoublonnés (ordre conservé), refus si hors `[a-z0-9-]{1,30}`. Le
+  store refuse une entrée d'agent non `proposed` ou sans `source_run_id` (D16, limite de débit).
+- **2026-12-20, T20** — Visibilité d'un projet : ses entrées + entrées `team` de son équipe ; les entrées expirées ne sont
+  ni cherchées ni lues. Recherche : `websearch_to_tsquery('simple')` (tous les mots) pour les outils et l'API ; mode
+  `any` (mots du texte joints par `|`, lettres et chiffres seulement, 30 mots max) pour le prompt (T22), où le texte de
+  la tâche est long. Sans requête : tri par statut puis récence. `recent()` ne renvoie que les entrées du projet
+  (`memory_overview` dit « du projet »). Le débit est compté en base (écritures `agent` par `source_run_id`) : deux
+  écritures concurrentes d'une même exécution peuvent dépasser la limite d'une unité (le service MCP verrouillera la
+  ligne `runs` en T21).

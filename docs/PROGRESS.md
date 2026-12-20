@@ -170,3 +170,12 @@
 - Tests : `bash -n` + shellcheck (installé par `pip install shellcheck-py`), `tests/test_agent_image.py` (stubs).
   Dockerfile relu par le sous-agent reviewer ; l'image sera construite par la CI (T31).
 - Reste (T29) : noms des variables de credentials et substitution du placeholder GitHub par le proxy OpenShell.
+
+## 2026-12-20 — T20 Store et garde-fous de la mémoire
+
+- Fait : `app/memory/guards.py` (secrets, tailles, tags, débit), `app/memory/store.py` (port `MemoryStore`,
+  `PgMemoryStore` : création avec garde-fous, lecture, recherche plein texte classée, filtres, expiration, portées).
+- Tests : `test_memory_guards.py` (un cas par motif, faux positifs évités), `test_memory_store.py` (pertinence,
+  `approved` avant `proposed`, expirées/archivées exclues, équipe visible, autre équipe et projet frère invisibles,
+  requêtes hostiles, comptage du débit).
+- Reste : service MCP (T21), prompt, épisodes et endpoints humains (T22).
