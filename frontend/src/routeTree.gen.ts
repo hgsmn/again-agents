@@ -8,14 +8,17 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { createFileRoute } from '@tanstack/react-router'
-
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccountRouteImport } from './routes/account'
+import { Route as CaveRouteImport } from './routes/cave'
+import { Route as ProjectsProjectIdRouteImport } from './routes/projects/$projectId'
+import { Route as ProjectsProjectIdIndexRouteImport } from './routes/projects/$projectId/index'
+import { Route as ProjectsProjectIdBoardRouteImport } from './routes/projects/$projectId/board'
+import { Route as ProjectsProjectIdCaveRouteImport } from './routes/projects/$projectId/cave'
+import { Route as ProjectsProjectIdMemoryRouteImport } from './routes/projects/$projectId/memory'
 
-const IndexLazyRouteImport = createFileRoute('/')()
-
-const IndexLazyRoute = IndexLazyRouteImport.update({
+const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
@@ -25,31 +28,104 @@ const AccountRoute = AccountRouteImport.update({
   path: '/account',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() => import('./routes/account.lazy').then((d) => d.Route))
+const CaveRoute = CaveRouteImport.update({
+  id: '/cave',
+  path: '/cave',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjectsProjectIdRoute = ProjectsProjectIdRouteImport.update({
+  id: '/projects/$projectId',
+  path: '/projects/$projectId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjectsProjectIdIndexRoute = ProjectsProjectIdIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ProjectsProjectIdRoute,
+} as any)
+const ProjectsProjectIdBoardRoute = ProjectsProjectIdBoardRouteImport.update({
+  id: '/board',
+  path: '/board',
+  getParentRoute: () => ProjectsProjectIdRoute,
+} as any)
+const ProjectsProjectIdCaveRoute = ProjectsProjectIdCaveRouteImport.update({
+  id: '/cave',
+  path: '/cave',
+  getParentRoute: () => ProjectsProjectIdRoute,
+} as any)
+const ProjectsProjectIdMemoryRoute = ProjectsProjectIdMemoryRouteImport.update({
+  id: '/memory',
+  path: '/memory',
+  getParentRoute: () => ProjectsProjectIdRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexLazyRoute
+  '/': typeof IndexRoute
   '/account': typeof AccountRoute
+  '/cave': typeof CaveRoute
+  '/projects/$projectId': typeof ProjectsProjectIdRouteWithChildren
+  '/projects/$projectId/board': typeof ProjectsProjectIdBoardRoute
+  '/projects/$projectId/cave': typeof ProjectsProjectIdCaveRoute
+  '/projects/$projectId/memory': typeof ProjectsProjectIdMemoryRoute
+  '/projects/$projectId/': typeof ProjectsProjectIdIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexLazyRoute
+  '/': typeof IndexRoute
   '/account': typeof AccountRoute
+  '/cave': typeof CaveRoute
+  '/projects/$projectId/board': typeof ProjectsProjectIdBoardRoute
+  '/projects/$projectId/cave': typeof ProjectsProjectIdCaveRoute
+  '/projects/$projectId/memory': typeof ProjectsProjectIdMemoryRoute
+  '/projects/$projectId': typeof ProjectsProjectIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexLazyRoute
+  '/': typeof IndexRoute
   '/account': typeof AccountRoute
+  '/cave': typeof CaveRoute
+  '/projects/$projectId': typeof ProjectsProjectIdRouteWithChildren
+  '/projects/$projectId/board': typeof ProjectsProjectIdBoardRoute
+  '/projects/$projectId/cave': typeof ProjectsProjectIdCaveRoute
+  '/projects/$projectId/memory': typeof ProjectsProjectIdMemoryRoute
+  '/projects/$projectId/': typeof ProjectsProjectIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/account'
+  fullPaths:
+    | '/'
+    | '/account'
+    | '/cave'
+    | '/projects/$projectId'
+    | '/projects/$projectId/board'
+    | '/projects/$projectId/cave'
+    | '/projects/$projectId/memory'
+    | '/projects/$projectId/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/account'
-  id: '__root__' | '/' | '/account'
+  to:
+    | '/'
+    | '/account'
+    | '/cave'
+    | '/projects/$projectId/board'
+    | '/projects/$projectId/cave'
+    | '/projects/$projectId/memory'
+    | '/projects/$projectId'
+  id:
+    | '__root__'
+    | '/'
+    | '/account'
+    | '/cave'
+    | '/projects/$projectId'
+    | '/projects/$projectId/board'
+    | '/projects/$projectId/cave'
+    | '/projects/$projectId/memory'
+    | '/projects/$projectId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexLazyRoute: typeof IndexLazyRoute
+  IndexRoute: typeof IndexRoute
   AccountRoute: typeof AccountRoute
+  CaveRoute: typeof CaveRoute
+  ProjectsProjectIdRoute: typeof ProjectsProjectIdRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -58,7 +134,7 @@ declare module '@tanstack/react-router' {
       id: '/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexLazyRouteImport
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/account': {
@@ -68,12 +144,73 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AccountRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/cave': {
+      id: '/cave'
+      path: '/cave'
+      fullPath: '/cave'
+      preLoaderRoute: typeof CaveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projects/$projectId': {
+      id: '/projects/$projectId'
+      path: '/projects/$projectId'
+      fullPath: '/projects/$projectId'
+      preLoaderRoute: typeof ProjectsProjectIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projects/$projectId/': {
+      id: '/projects/$projectId/'
+      path: '/'
+      fullPath: '/projects/$projectId/'
+      preLoaderRoute: typeof ProjectsProjectIdIndexRouteImport
+      parentRoute: typeof ProjectsProjectIdRoute
+    }
+    '/projects/$projectId/board': {
+      id: '/projects/$projectId/board'
+      path: '/board'
+      fullPath: '/projects/$projectId/board'
+      preLoaderRoute: typeof ProjectsProjectIdBoardRouteImport
+      parentRoute: typeof ProjectsProjectIdRoute
+    }
+    '/projects/$projectId/cave': {
+      id: '/projects/$projectId/cave'
+      path: '/cave'
+      fullPath: '/projects/$projectId/cave'
+      preLoaderRoute: typeof ProjectsProjectIdCaveRouteImport
+      parentRoute: typeof ProjectsProjectIdRoute
+    }
+    '/projects/$projectId/memory': {
+      id: '/projects/$projectId/memory'
+      path: '/memory'
+      fullPath: '/projects/$projectId/memory'
+      preLoaderRoute: typeof ProjectsProjectIdMemoryRouteImport
+      parentRoute: typeof ProjectsProjectIdRoute
+    }
   }
 }
 
+interface ProjectsProjectIdRouteChildren {
+  ProjectsProjectIdBoardRoute: typeof ProjectsProjectIdBoardRoute
+  ProjectsProjectIdCaveRoute: typeof ProjectsProjectIdCaveRoute
+  ProjectsProjectIdMemoryRoute: typeof ProjectsProjectIdMemoryRoute
+  ProjectsProjectIdIndexRoute: typeof ProjectsProjectIdIndexRoute
+}
+
+const ProjectsProjectIdRouteChildren: ProjectsProjectIdRouteChildren = {
+  ProjectsProjectIdBoardRoute: ProjectsProjectIdBoardRoute,
+  ProjectsProjectIdCaveRoute: ProjectsProjectIdCaveRoute,
+  ProjectsProjectIdMemoryRoute: ProjectsProjectIdMemoryRoute,
+  ProjectsProjectIdIndexRoute: ProjectsProjectIdIndexRoute,
+}
+
+const ProjectsProjectIdRouteWithChildren =
+  ProjectsProjectIdRoute._addFileChildren(ProjectsProjectIdRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexLazyRoute: IndexLazyRoute,
+  IndexRoute: IndexRoute,
   AccountRoute: AccountRoute,
+  CaveRoute: CaveRoute,
+  ProjectsProjectIdRoute: ProjectsProjectIdRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

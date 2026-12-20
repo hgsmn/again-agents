@@ -288,4 +288,12 @@ Applique-les sans attendre de validation ; elles sont faciles à changer ensuite
   ingress en prod).
 - **2026-12-20, T23** — `openapi.json` et `src/api/client.gen.ts` sont versionnés (le front se construit sans backend) et
   régénérés par `make api-client` ; ils sont exclus de Prettier/ESLint au besoin.
+- **2026-12-20, T24** — Requêtes du front : pas de nouvelle tentative sur une réponse 4xx (une 404 de visibilité est
+  définitive), jusqu'à 3 sur erreur serveur ou réseau (`src/api/queryClient.ts`). Une 422 sur l'identifiant de projet
+  (pas un UUID) s'affiche comme « Projet introuvable ».
+- **2026-12-20, T24** — Libellés des états alignés sur SPEC §4.1 (« En review », « À décider »). Le sélecteur de projet
+  de l'en-tête garde l'écran courant (kanban, caverne, mémoire) ; projets triés par équipe puis nom partout. En mode
+  dev, l'en-tête affiche « nom (dev) » sans bouton de déconnexion.
+- **2026-12-20, T24** — Tests de composants : `vi.mock("@/api/axiosInstance", () => import("@/test/apiMock"))` remplace
+  le mutator Orval par une table de routes `"METHODE /url"` ; les tests affirment les libellés français.
 

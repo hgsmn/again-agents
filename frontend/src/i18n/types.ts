@@ -14,7 +14,15 @@ export type ComponentKey =
     | import("@/components/Header/AuthButtons").I18n
     | import("@/components/Footer").I18n
     | import("@/components/AutoLogoutWarningOverlay").I18n
-    | import("@/routes/index.lazy").I18n;
+    | import("@/routes/index.lazy").I18n
+    | import("@/routes/account.lazy").I18n
+    | import("@/routes/__root").I18n
+    | import("@/components/labels").I18n
+    | import("@/components/ComingSoon").I18n
+    | import("@/components/Header/ProjectSelect").I18n
+    | import("@/components/projects/ProjectCard").I18n
+    | import("@/components/projects/ProjectList").I18n
+    | import("@/components/projects/ProjectLayout").I18n;
 
 export type Translations<L extends Language> = GenericTranslations<
     ComponentKey,

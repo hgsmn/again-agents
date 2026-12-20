@@ -1,0 +1,91 @@
+import { describe, expect, it, vi } from "vitest";
+import { screen } from "@testing-library/react";
+import { apiCalls, apiError, mockApi } from "@/test/apiMock";
+import { makeProject } from "@/test/fixtures";
+import { renderWithProviders } from "@/test/render";
+import { ProjectLayout } from "./ProjectLayout";
+
+vi.mock("@/api/axiosInstance", () => import("@/test/apiMock"));
+
+const project = makeProject({ name: "Alpha", team_slug: "equipe-a" });
+
+describe("ProjectLayout", () => {
+    it("shows the project name, its team and the screen tabs", async () => {
+        mockApi({ [`GET /api/projects/${project.id}`]: project });
+        renderWithProviders(
+            <ProjectLayout projectId={project.id}>
+                <p>contenu</p>
+            </ProjectLayout>,
+            { path: `/projects/${project.id}/board` }
+        );
+
+        expect(await screen.findByRole("heading", { level: 1, name: "Alpha" })).toBeInTheDocument();
+        expect(screen.getByText("equipe-a")).toBeInTheDocument();
+        expect(screen.getByText("contenu")).toBeInTheDocument();
+
+        const tabs = screen.getByRole("navigation", { name: "Écrans du projet" });
+        expect(tabs).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Kanban" })).toHaveAttribute("aria-current", "page");
+        expect(screen.getByRole("link", { name: "Caverne" })).not.toHaveAttribute("aria-current");
+        expect(screen.getByRole("link", { name: "Mémoire" })).toHaveAttribute(
+            "href",
+            `/projects/${project.id}/memory`
+        );
+    });
+
+    it("says the project is not found on 404 (other team or unknown)", async () => {
+        mockApi({
+            [`GET /api/projects/${project.id}`]: () => {
+                throw apiError(404, "not_found", "project not found");
+            }
+        });
+        renderWithProviders(
+            <ProjectLayout projectId={project.id}>
+                <p>contenu</p>
+            </ProjectLayout>,
+            { path: `/projects/${project.id}/board` }
+        );
+
+        expect(await screen.findByText("Projet introuvable")).toBeInTheDocument();
+        expect(screen.queryByText("contenu")).not.toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Retour aux projets" })).toHaveAttribute("href", "/");
+        // A 404 is final: no retry, so the message shows at once.
+        expect(apiCalls).toHaveLength(1);
+    });
+
+    it("treats a malformed project id (422) as not found", async () => {
+        mockApi({
+            "GET /api/projects/pas-un-uuid": () => {
+                throw apiError(422, "validation_error", "project_id: Input should be a valid UUID");
+            }
+        });
+        renderWithProviders(
+            <ProjectLayout projectId="pas-un-uuid">
+                <p>contenu</p>
+            </ProjectLayout>,
+            { path: "/projects/pas-un-uuid/board" }
+        );
+
+        expect(await screen.findByText("Projet introuvable")).toBeInTheDocument();
+        expect(screen.queryByText(/valid UUID/)).not.toBeInTheDocument();
+    });
+
+    it("shows a loading state, then the API message of other errors", async () => {
+        mockApi({
+            [`GET /api/projects/${project.id}`]: () => {
+                throw apiError(503, "unavailable", "database unavailable");
+            }
+        });
+        renderWithProviders(
+            <ProjectLayout projectId={project.id}>
+                <p>contenu</p>
+            </ProjectLayout>,
+            { path: `/projects/${project.id}/board` }
+        );
+
+        expect(await screen.findByRole("status")).toHaveTextContent("Chargement du projet…");
+        expect(await screen.findByText("Impossible de charger le projet")).toBeInTheDocument();
+        expect(screen.getByText("database unavailable")).toBeInTheDocument();
+        expect(screen.queryByText("contenu")).not.toBeInTheDocument();
+    });
+});

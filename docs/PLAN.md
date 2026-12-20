@@ -171,7 +171,7 @@ GitHub testée avec des fakes. M9 (OpenShell réel) et M10 (déploiement) vienne
   (`VITE_AUTH_MODE=dev` qui envoie `X-Dev-User`/`X-Dev-Groups`). `make api-client` fonctionne.
   *Acceptation* : `npm run lint`, `npm run build` et `vitest run` passent ; le client généré contient les opérations des tâches.
 
-- [ ] **T24 — Liste des projets et navigation** (SPEC §8.1)
+- [x] **T24 — Liste des projets et navigation** (SPEC §8.1)
   *Acceptation* : tests de composants (vitest + Testing Library) avec réponses d'API mockées.
 
 - [ ] **T25 — Kanban** (SPEC §8.2)

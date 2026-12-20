@@ -5,15 +5,21 @@ import { Header } from "@/components/Header";
 import { fr } from "@codegouvfr/react-dsfr";
 import { AutoLogoutWarningOverlay } from "@/components/AutoLogoutWarningOverlay";
 import { tss, GlobalStyles } from "@/tss";
+import { declareComponentKeys, useTranslation } from "@/i18n";
 
 export const Route = createRootRouteWithContext<{
     queryClient: QueryClient;
 }>()({
     component: RootComponent,
-    notFoundComponent: () => <>The route is not defined</>,
-    pendingComponent: () => <div>Loading...</div>,
-    errorComponent: () => <div>An error occurred</div>
+    notFoundComponent: () => <RootMessage messageKey="not found" />,
+    pendingComponent: () => <RootMessage messageKey="loading" />,
+    errorComponent: () => <RootMessage messageKey="error" />
 });
+
+function RootMessage(props: { messageKey: "not found" | "loading" | "error" }) {
+    const { t } = useTranslation("RootRoute");
+    return <p role={props.messageKey === "loading" ? "status" : "alert"}>{t(props.messageKey)}</p>;
+}
 
 function RootComponent() {
     const { classes } = useStyles();
@@ -68,3 +74,7 @@ const useStyles = tss.withName({ RootComponent }).create(({ breakpointsValues, w
         })()
     }
 }));
+
+const { i18n } = declareComponentKeys<"not found" | "loading" | "error">()("RootRoute");
+
+export type I18n = typeof i18n;

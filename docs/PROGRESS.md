@@ -208,3 +208,11 @@
   `make lint` inclut `npm run format:check` ; la CI front construit aussi l'application (Node 22).
 - Outillage : npm 10 plante à la résolution initiale des peer deps (`edgesOut`), le lockfile a été créé avec `npx npm@11 install` ;
   `npm ci` fonctionne ensuite avec npm 10. Reste : T24 à T28.
+
+## 2026-12-20 — T24 Liste des projets et navigation
+
+- Fait : routes §8.1 (`/`, `/cave`, `/projects/$projectId/{board,cave,memory}`, protégées par `enforceLogin`), cartes
+  projet (compteurs par colonne, provisionnement, dépôts, liens), en-tête du projet avec onglets, sélecteur de projet
+  et nom de l'utilisateur (`/api/me`) dans l'en-tête ; écrans board, cave et mémoire en attente de T25–T27.
+- Tests : `ProjectList`, `ProjectLayout` (404, 422, erreur serveur), `ProjectSelect`, politique de retry ; réponses
+  d'API simulées par `src/test/apiMock.ts` (aucun appel réseau), routeur mémoire dans `src/test/render.tsx`.

@@ -5,6 +5,8 @@ import { headerFooterDisplayItem } from "@codegouvfr/react-dsfr/Display";
 import { declareComponentKeys, useTranslation } from "@/i18n";
 import { LanguageSelect } from "./LanguageSelect";
 import { AuthButtons } from "./AuthButtons";
+import { ProjectSelect } from "./ProjectSelect";
+import { useOidc } from "@/oidc";
 import { useMatchRoute } from "@tanstack/react-router";
 import { useIsDark } from "@codegouvfr/react-dsfr/useIsDark";
 import { useStyles } from "@/tss";
@@ -17,6 +19,8 @@ export function Header() {
     const { isDark } = useIsDark();
 
     const { css } = useStyles();
+
+    const { isUserLoggedIn } = useOidc();
 
     return (
         <DsfrHeader
@@ -38,7 +42,12 @@ export function Header() {
                 to: "/",
                 title: t("home link title")
             }}
-            quickAccessItems={[<LanguageSelect />, headerFooterDisplayItem, <AuthButtons />]}
+            quickAccessItems={[
+                ...(isUserLoggedIn ? [<ProjectSelect key="project" />] : []),
+                <LanguageSelect key="lang" />,
+                headerFooterDisplayItem,
+                <AuthButtons key="auth" />
+            ]}
             serviceTagline={t("service tagline")}
             serviceTitle={t("service title")}
             operatorLogo={{
@@ -47,19 +56,29 @@ export function Header() {
                 orientation: "vertical"
             }}
             navigation={(() =>
-                ([["/", t("page title projects")]] as const).map(([to, label]) => ({
+                (
+                    [
+                        ["/", t("page title projects")],
+                        ["/cave", t("page title cave")]
+                    ] as const
+                ).map(([to, label]) => ({
                     text: label,
                     linkProps: {
                         to
                     },
-                    isActive: matchRoute({ to }) !== false
+                    isActive: matchRoute({ to, fuzzy: to !== "/" }) !== false
                 })))()}
         />
     );
 }
 
 const { i18n } = declareComponentKeys<
-    "home link title" | "service title" | "operator logo alt" | "service tagline" | "page title projects"
+    | "home link title"
+    | "service title"
+    | "operator logo alt"
+    | "service tagline"
+    | "page title projects"
+    | "page title cave"
 >()("Header");
 
 export type I18n = typeof i18n;
