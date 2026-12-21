@@ -385,6 +385,8 @@ async def test_run_ending_in_review_keeps_task_and_deletes_sandbox(
     assert (await load_task(maker, task)).status is TaskStatus.review
     [run] = await runs_of(maker, task)
     assert run.status is RunStatus.deleted
+    # The agent delivered (its PR moved the task on): no "without opening a pull request".
+    assert run.exit_reason == "agent finished"
     assert runtime.deleted == [(spec.workspace, spec.name)]
 
 

@@ -405,3 +405,6 @@ Applique-les sans attendre de validation ; elles sont faciles à changer ensuite
   hypothèses documentées dans `values.yaml` (base dans le même namespace, un seul release par namespace à cause du
   Service `agents-memory`, contrôleur d'ingress en `hostNetwork`, label des namespaces OpenShell supposé, valeurs de
   prod à renseigner), test de `AGENT_IMAGE` avec un profil qui garde sa propre image.
+- **2026-12-21, correctif** — Une exécution qui se termine avec succès alors que sa tâche n'est plus `running` (PR déjà
+  ouverte, tâche en `review`) a pour raison « agent finished » et non « agent finished without opening a pull
+  request » (message trompeur vu dans la démo, panneau de détail de la tâche).

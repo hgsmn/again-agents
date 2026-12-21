@@ -351,7 +351,10 @@ class Scheduler:
                     session, task, run, RunStatus.timeout, f"timeout after {timeout_minutes} min"
                 )
             elif state in _END_REASONS:
-                await self._end_run(session, task, run, RunStatus(state.value), _END_REASONS[state])
+                reason = _END_REASONS[state]
+                if state is SandboxState.SUCCEEDED and task.status is not TaskStatus.running:
+                    reason = "agent finished"  # the PR moved the task on: it did deliver
+                await self._end_run(session, task, run, RunStatus(state.value), reason)
             elif state is SandboxState.RUNNING and run.status is RunStatus.creating:
                 run.status = RunStatus.running
 
