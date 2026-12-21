@@ -4,7 +4,11 @@ import { authMode, devIdentity } from "@/authMode";
 import { authHeaders, type AuthContext } from "./authHeaders";
 import { serializeParams } from "./params";
 
+/** Without a limit (axios' default), one lost request would stop the 3 s polling for good. */
+const TIMEOUT_MS = 30_000;
+
 export const axiosInstance = Axios.create({
+    timeout: TIMEOUT_MS,
     baseURL: import.meta.env.VITE_API_URL || undefined,
     paramsSerializer: { serialize: serializeParams }
 });

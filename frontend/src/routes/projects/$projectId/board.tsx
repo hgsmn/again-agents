@@ -22,6 +22,7 @@ function BoardPage() {
     return (
         <>
             <Board
+                key={projectId}
                 projectId={projectId}
                 repositories={project.data?.repositories ?? []}
                 onOpenTask={taskId => void navigate({ search: { task: taskId } })}

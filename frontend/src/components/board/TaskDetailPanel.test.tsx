@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { apiCalls, mockApi } from "@/test/apiMock";
+import { apiCalls, apiError, mockApi } from "@/test/apiMock";
 import { makeTask } from "@/test/fixtures";
 import { renderWithProviders } from "@/test/render";
 import { TaskDetailPanel } from "./TaskDetailPanel";
@@ -137,5 +137,19 @@ describe("TaskDetailPanel", () => {
         await screen.findByRole("heading", { name: "#9 Corriger le cache" });
         expect(screen.queryByRole("button", { name: "Relancer" })).not.toBeInTheDocument();
         expect(screen.queryByRole("button", { name: "Annuler la tâche" })).not.toBeInTheDocument();
+    });
+
+    it("keeps the history when a poll fails", async () => {
+        renderPanel();
+        await screen.findByRole("list", { name: "Historique" });
+        mockApi({
+            [`GET /api/tasks/${task.id}`]: task,
+            [`GET /api/tasks/${task.id}/events`]: () => {
+                throw apiError(400, "bad_request", "boom");
+            }
+        });
+
+        expect(await screen.findByText("boom", undefined, { timeout: 4500 })).toBeInTheDocument();
+        expect(screen.getByRole("list", { name: "Historique" })).toBeInTheDocument();
     });
 });

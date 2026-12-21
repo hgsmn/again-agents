@@ -210,13 +210,16 @@ export default function CaveScene(props: Props) {
         };
     }, []);
 
+    // The latest state of the hovered agent, not the one when the pointer came in.
+    const hovered = hover && (props.agents.find(agent => agent.run_id === hover.key) ?? hover.agent);
+
     return (
         <div
             ref={hostRef}
             style={{ position: "relative", width: "100%", height: "100%", overflow: "hidden" }}
         >
             {failed && <p style={{ color: "#f4efe9", padding: "1rem" }}>{props.unavailableMessage}</p>}
-            {hover && (
+            {hover && hovered && (
                 <div
                     role="tooltip"
                     style={{
@@ -228,7 +231,7 @@ export default function CaveScene(props: Props) {
                         zIndex: 1
                     }}
                 >
-                    {props.renderTooltip(hover.agent)}
+                    {props.renderTooltip(hovered)}
                 </div>
             )}
         </div>

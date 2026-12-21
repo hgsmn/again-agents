@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { screen } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import { apiCalls, apiError, mockApi } from "@/test/apiMock";
 import { makeMemoryEntry, makeProject } from "@/test/fixtures";
 import { renderWithProviders } from "@/test/render";
@@ -108,6 +108,54 @@ describe("ProjectLayout", () => {
         expect(await screen.findByRole("status")).toHaveTextContent("Chargement du projet…");
         expect(await screen.findByText("Impossible de charger le projet")).toBeInTheDocument();
         expect(screen.getByText("database unavailable")).toBeInTheDocument();
+        expect(screen.queryByText("contenu")).not.toBeInTheDocument();
+    });
+
+    it("keeps the screen (and unsaved input) when a background refresh fails", async () => {
+        mockApi({ [`GET /api/projects/${project.id}`]: project });
+        const { queryClient } = renderWithProviders(
+            <ProjectLayout projectId={project.id}>
+                <input aria-label="brouillon" />
+            </ProjectLayout>,
+            { path: `/projects/${project.id}/board` }
+        );
+        const draft = await screen.findByLabelText("brouillon");
+        fireEvent.change(draft, { target: { value: "en cours" } });
+
+        mockApi({
+            [`GET /api/projects/${project.id}`]: () => {
+                throw apiError(503, "unavailable", "database unavailable");
+            }
+        });
+        await act(async () => {
+            await queryClient.invalidateQueries();
+            // Observers are notified in a later task.
+            await new Promise(resolve => setTimeout(resolve, 20));
+        });
+
+        expect(queryClient.getQueryState([`/api/projects/${project.id}`])?.status).toBe("error");
+        expect(screen.getByLabelText("brouillon")).toBe(draft);
+        expect(draft).toHaveValue("en cours");
+    });
+
+    it("leaves the screen when the project is no longer visible", async () => {
+        mockApi({ [`GET /api/projects/${project.id}`]: project });
+        const { queryClient } = renderWithProviders(
+            <ProjectLayout projectId={project.id}>
+                <p>contenu</p>
+            </ProjectLayout>,
+            { path: `/projects/${project.id}/board` }
+        );
+        await screen.findByText("contenu");
+
+        mockApi({});
+        await act(async () => {
+            await queryClient.invalidateQueries();
+            // Observers are notified in a later task.
+            await new Promise(resolve => setTimeout(resolve, 20));
+        });
+
+        expect(await screen.findByText("Projet introuvable")).toBeInTheDocument();
         expect(screen.queryByText("contenu")).not.toBeInTheDocument();
     });
 });

@@ -17,10 +17,12 @@ export function ProjectLayout(props: { projectId: string; children: ReactNode })
         return <p role="status">{t("loading")}</p>;
     }
 
-    if (project.isError) {
-        // 422: the id is not a UUID, which is as unknown as a project of another team.
-        const status = apiErrorStatus(project.error);
-        const notFound = status === 404 || status === 422;
+    // 422: the id is not a UUID, which is as unknown as a project of another team.
+    const status = apiErrorStatus(project.error);
+    const notFound = status === 404 || status === 422;
+
+    // A failed background refresh keeps the screen: replacing it would drop open dialogs and typed text.
+    if (project.isError && (notFound || !project.data)) {
         return (
             <>
                 <Alert

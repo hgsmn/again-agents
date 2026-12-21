@@ -7,5 +7,6 @@ export const Route = createFileRoute("/projects/$projectId/memory")({
 
 function MemoryPage() {
     const { projectId } = Route.useParams();
-    return <MemoryScreen projectId={projectId} />;
+    // One screen per project: filters, and the entries kept while loading, must not leak into another one.
+    return <MemoryScreen key={projectId} projectId={projectId} />;
 }

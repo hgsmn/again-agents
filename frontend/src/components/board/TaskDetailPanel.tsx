@@ -243,39 +243,43 @@ function TaskHistory(props: { taskId: string }) {
     const events = useListTaskEvents(props.taskId, { query: { refetchInterval: REFRESH_MS } });
 
     if (events.isPending) return <p role="status">{t("loading")}</p>;
-    if (events.isError)
-        return (
-            <Alert severity="error" small description={apiErrorMessage(events.error) ?? t("error")} />
-        );
-    if (events.data.length === 0) return <p>{t("no events")}</p>;
+    // A failed poll keeps the last history on screen, under the error.
+    const error = events.isError && (
+        <Alert severity="error" small description={apiErrorMessage(events.error) ?? t("error")} />
+    );
+    if (!events.data) return error;
+    if (events.data.length === 0) return error || <p>{t("no events")}</p>;
 
     return (
-        <ol className={classes.list} aria-label={t("history")}>
-            {events.data.map(event => {
-                const summary = summarizeEvent(event);
-                return (
-                    <li key={event.id}>
-                        <span className={classes.muted}>{formatDate(event.at)}</span> ·{" "}
-                        <strong>{t(`event ${event.kind}`)}</strong>
-                        {summary.move && (
-                            <>
-                                {" "}
-                                {statusLabel(summary.move.from)} → {statusLabel(summary.move.to)}
-                            </>
-                        )}{" "}
-                        <span className={classes.muted}>({event.actor})</span>
-                        {summary.details.map(detail => (
-                            <div key={detail.key} className={classes.preserve}>
-                                {t(`detail ${detail.key}`)} :{" "}
-                                {detail.key === "run status"
-                                    ? runStatusLabel(detail.value)
-                                    : detail.value}
-                            </div>
-                        ))}
-                    </li>
-                );
-            })}
-        </ol>
+        <>
+            {error}
+            <ol className={classes.list} aria-label={t("history")}>
+                {events.data.map(event => {
+                    const summary = summarizeEvent(event);
+                    return (
+                        <li key={event.id}>
+                            <span className={classes.muted}>{formatDate(event.at)}</span> ·{" "}
+                            <strong>{t(`event ${event.kind}`)}</strong>
+                            {summary.move && (
+                                <>
+                                    {" "}
+                                    {statusLabel(summary.move.from)} → {statusLabel(summary.move.to)}
+                                </>
+                            )}{" "}
+                            <span className={classes.muted}>({event.actor})</span>
+                            {summary.details.map(detail => (
+                                <div key={detail.key} className={classes.preserve}>
+                                    {t(`detail ${detail.key}`)} :{" "}
+                                    {detail.key === "run status"
+                                        ? runStatusLabel(detail.value)
+                                        : detail.value}
+                                </div>
+                            ))}
+                        </li>
+                    );
+                })}
+            </ol>
+        </>
     );
 }
 

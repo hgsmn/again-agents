@@ -14,7 +14,8 @@ export function ProjectList() {
         return <p role="status">{t("loading")}</p>;
     }
 
-    if (projects.isError) {
+    // A failed background refresh keeps the last list.
+    if (projects.isError && !projects.data) {
         return (
             <Alert
                 severity="error"
