@@ -350,3 +350,11 @@ Applique-les sans attendre de validation ; elles sont faciles à changer ensuite
   `OPENSHELL_TIMEOUT_SECONDS` (30), `OPENSHELL_DELETE_TIMEOUT_SECONDS` (120, Kubernetes peut tenir la suppression
   jusqu'à l'arrêt du pod), `OPENSHELL_PROFILE_*`, `GITHUB_APP_CLIENT_ID`. Point ouvert de T19 tranché par la doc :
   le proxy décode `Authorization: Basic` (`user:<placeholder>`) ; git peut garder `gh auth setup-git`.
+- **2026-12-21, T30** — Image backend construite depuis la racine (`docker build -f backend/Dockerfile .`) : elle a besoin
+  de `policies/` à côté de `backend/` (`DEFAULT_POLICIES_DIR`). `.dockerignore` racine en liste blanche. Trois étapes
+  (`uv` officiel, build `uv sync --frozen --no-dev --extra openshell` dans `/opt/venv`, exécution sans uv) sur
+  `python:3.12-slim-bookworm` ; utilisateur `app` (uid 10001), code en lecture seule, `HOME=/tmp` (racine en lecture
+  seule possible avec un emptyDir sur `/tmp`). Même image pour la mémoire (`uvicorn app.memory_main:app --port 8001`) et
+  les migrations (`alembic upgrade head`). Front : Dockerfile du starter inchangé (nginx non root, variables `VITE_`
+  lues au démarrage par `vite-envs`) ; le chart route `/api` vers l'orchestrateur. Vérifié sans Docker : hadolint
+  (aucune remarque sur l'image backend), `uv sync` de l'image rejoué dans un venv, import des deux apps depuis ce venv.

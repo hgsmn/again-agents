@@ -1,0 +1,9 @@
+# Context of backend/Dockerfile (repository root): only backend/ and policies/ are copied.
+**
+!backend/pyproject.toml
+!backend/uv.lock
+!backend/alembic.ini
+!backend/app/
+!policies/
+**/__pycache__
+**/*.pyc

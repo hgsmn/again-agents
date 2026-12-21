@@ -202,7 +202,7 @@ GitHub testée avec des fakes. M9 (OpenShell réel) et M10 (déploiement) vienne
 
 ## M10 — Déploiement
 
-- [ ] **T30 — Dockerfiles**
+- [x] **T30 — Dockerfiles**
   `backend/Dockerfile` (multi-stage, non root ; commande par défaut orchestrateur, surchargée pour la mémoire),
   front servi par l'image nginx du starter.
   *Acceptation* : relecture par le sous-agent `reviewer` (pas de build local possible).

@@ -269,3 +269,11 @@
   `grpc` ne sont importés.
 - Profils de providers à importer dans `deploy/openshell/profiles/`, liste de ce qui reste à valider sur un vrai
   cluster dans `docs/OPENSHELL_INTEGRATION.md`.
+
+## 2026-12-21 — T30 Dockerfiles
+
+- Fait : `backend/Dockerfile` (multi-stage, non root, orchestrateur par défaut, mémoire et migrations par surcharge de la
+  commande), `.dockerignore` racine ; front : Dockerfile du starter (seul `as` → `AS`).
+- Relu par le sous-agent `reviewer` : rien de bloquant ; remarques appliquées (port 8001 exposé, `HOME=/tmp`, bytecode
+  précompilé). `tests/test_images.py` : vérifications statiques (non root, étapes, fichiers copiés, pas de secret).
+- Reste : build réel en CI (T31).
