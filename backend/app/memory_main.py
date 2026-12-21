@@ -167,6 +167,7 @@ def create_memory_app(
 ) -> ASGIApp:
     settings = settings or get_settings()
     configure_logging(settings.log_level)
+    owns_engine = engine is None
     if engine is None and settings.database_url is not None:
         engine = make_engine(settings.database_url.get_secret_value())
     sessionmaker = make_sessionmaker(engine) if engine is not None else None
@@ -187,8 +188,12 @@ def create_memory_app(
         if mcp_app is None:
             yield
             return
-        async with mcp_app.router.lifespan_context(mcp_app):
-            yield
+        try:
+            async with mcp_app.router.lifespan_context(mcp_app):
+                yield
+        finally:
+            if owns_engine and engine is not None:
+                await engine.dispose()
 
     app = FastAPI(
         title="agents-memory",

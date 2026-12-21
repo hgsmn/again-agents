@@ -305,3 +305,13 @@
   cluster. Après le `git push` et le passage de `images.yml` : `make dev-deploy`, puis `/healthz` par
   `kubectl port-forward svc/agents-platform 8000:80`.
 - Relecture T32 : rien de bloquant ; remarques intégrées (voir DECISIONS).
+
+## 2026-12-21 — Audit du back et du front
+
+- Fait : relecture de `backend/app` et de `frontend/src`, chaque bug backend reproduit par un test avant correction
+  (détail dans DECISIONS). Aussi : fermeture du client JWKS et du pool SQL à l'arrêt, groupe OIDC vide refusé.
+- Front : un rafraîchissement raté ne remplace plus l'écran (saisie perdue), historique conservé, délai de 30 s sur les
+  appels, filtres mémoire propres à chaque projet, bulle de la caverne à jour, en-têtes de sécurité nginx.
+- Vérifié : tests, lint, types, build, nginx sur le build, parcours navigateur avec coupure de l'API.
+- Reste : `ProvisioningService.provision()` garde la ligne du projet verrouillée pendant ses appels réseau : créer une
+  tâche dans ce projet attend la fin du provisioning.

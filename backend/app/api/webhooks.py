@@ -17,7 +17,19 @@ from app.github.webhooks import WebhookProcessor, verify_signature
 
 logger = logging.getLogger(__name__)
 
+# GitHub caps its payloads at 25 MB. The body is read before the signature can be checked.
+MAX_BODY_BYTES = 25 * 1024 * 1024
+
 router = APIRouter(tags=["webhooks"], responses=ERROR_RESPONSES)
+
+
+async def _read_body(request: Request) -> bytes:
+    body = bytearray()
+    async for chunk in request.stream():
+        body += chunk
+        if len(body) > MAX_BODY_BYTES:
+            raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, "payload too large")
+    return bytes(body)
 
 
 @router.post("/webhooks/github", operation_id="githubWebhook", include_in_schema=False)
@@ -29,7 +41,7 @@ async def github_webhook(
     x_hub_signature_256: Annotated[str | None, Header()] = None,
 ) -> JSONResponse:
     settings: Settings = request.app.state.settings
-    body = await request.body()
+    body = await _read_body(request)
     secret = settings.github_webhook_secret
     if not verify_signature(
         secret.get_secret_value() if secret else None, body, x_hub_signature_256

@@ -307,3 +307,34 @@ async def test_other_team_gets_404(
 async def test_unknown_task_is_404(app_client: httpx.AsyncClient) -> None:
     resp = await app_client.get(f"/api/tasks/{uuid.uuid4()}", headers=ADMIN)
     assert resp.status_code == 404
+
+
+# --- Audit: values PostgreSQL refuses ------------------------------------------------------
+
+
+async def test_nul_character_is_422_not_500(app_client: httpx.AsyncClient, ctx: Ctx) -> None:
+    created = await app_client.post(
+        f"/api/projects/{ctx.project.id}/tasks",
+        json={"title": "a\x00b", "repository_id": str(ctx.repo.id)},
+        headers=MEMBER_A,
+    )
+    assert created.status_code == 422
+    assert created.json()["error"]["code"] == "validation_error"
+
+
+@pytest.mark.parametrize("path", ["tasks", "memory"])
+async def test_nul_character_in_search_is_422(
+    app_client: httpx.AsyncClient, ctx: Ctx, path: str
+) -> None:
+    r = await app_client.get(f"/api/projects/{ctx.project.id}/{path}?q=%00", headers=MEMBER_A)
+    assert r.status_code == 422
+
+
+async def test_new_task_goes_after_every_task_of_the_project(
+    app_client: httpx.AsyncClient, ctx: Ctx, db_session: AsyncSession
+) -> None:
+    """A task that comes back to `todo` keeps its position: no tie with the tasks created since."""
+    await make_task(
+        db_session, ctx.project, ctx.repo, number=1, position=4.0, status=TaskStatus.review
+    )
+    assert (await _create(app_client, ctx))["position"] == 5.0

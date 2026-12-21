@@ -49,6 +49,7 @@ def create_app(
     settings = settings or get_settings()
     configure_logging(settings.log_level)
 
+    owns_engine = engine is None
     if engine is None and settings.database_url is not None:
         engine = make_engine(settings.database_url.get_secret_value())
 
@@ -147,6 +148,10 @@ def create_app(
                 await owned_runtime.aclose()
             elif owned_runtime is not None and hasattr(owned_runtime, "close"):
                 owned_runtime.close()  # OpenShellRuntime: closes the gRPC channel
+            if application.state.jwks is not None:
+                await application.state.jwks.aclose()
+            if owns_engine and engine is not None:
+                await engine.dispose()
 
     app.router.lifespan_context = lifespan
 

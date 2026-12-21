@@ -118,10 +118,10 @@ class OutboxWorker:
                 await self._apply(repo.full_name, row)
             except (GitHubError, _PermanentError) as exc:
                 retryable = isinstance(exc, GitHubError) and exc.retryable
-                self._record_failure(session, task, row, str(exc), retryable, now)
+                final = self._record_failure(session, task, row, str(exc), retryable, now)
                 logger.warning(
                     "github outbox row failed",
-                    extra={**log_extra, "attempts": row.attempts, "final": not retryable},
+                    extra={**log_extra, "attempts": row.attempts, "final": final},
                 )
             except Exception as exc:  # unexpected bug in a client: retry, never crash the loop
                 self._record_failure(session, task, row, type(exc).__name__, True, now)
@@ -159,11 +159,12 @@ class OutboxWorker:
         error: str,
         retryable: bool,
         now: datetime,
-    ) -> None:
+    ) -> bool:
+        """Plan the next try, or give up; returns whether the failure is final."""
         row.last_error = error[:ERROR_MAX_CHARS]
         if retryable and row.attempts < self._max_attempts:
             row.next_attempt_at = now + backoff_delay(row.attempts)
-            return
+            return False
         row.status = OutboxStatus.failed
         session.add(
             TaskEvent(
@@ -179,6 +180,7 @@ class OutboxWorker:
                 },
             )
         )
+        return True
 
 
 async def run_outbox_loop(worker: OutboxWorker, interval: float, stop: asyncio.Event) -> None:

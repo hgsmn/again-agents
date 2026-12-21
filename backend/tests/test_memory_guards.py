@@ -121,3 +121,11 @@ def test_rate_limit() -> None:
     assert exc.value.code == "rate_limited"
     with pytest.raises(MemoryGuardError):
         check_rate(0, 0)
+
+
+@pytest.mark.parametrize(("title", "content"), [("a\x00b", "c"), ("a", "b\x00c")])
+def test_nul_character_is_refused(title: str, content: str) -> None:
+    """PostgreSQL cannot store it: a clear refusal instead of a database error."""
+    with pytest.raises(MemoryGuardError) as caught:
+        check_entry(title, content, [])
+    assert caught.value.code == "validation_error"

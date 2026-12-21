@@ -14,7 +14,7 @@ import logging
 from dataclasses import dataclass
 from typing import Any, Literal
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -47,6 +47,9 @@ Outcome = Literal["processed", "duplicate", "ignored"]
 class WebhookResult:
     outcome: Outcome
     detail: str = ""
+    # The effects could not be decided (GitHub unreachable): the delivery is not recorded, so that
+    # "Redeliver" on GitHub, which keeps the delivery id, is not taken for a duplicate.
+    retry: bool = False
 
 
 def verify_signature(secret: str | None, body: bytes, header: str | None) -> bool:
@@ -54,7 +57,8 @@ def verify_signature(secret: str | None, body: bytes, header: str | None) -> boo
     if not secret or not header or not header.startswith("sha256="):
         return False
     expected = "sha256=" + hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
-    return hmac.compare_digest(expected, header)
+    # Bytes: compare_digest() raises on a non-ASCII str, which a header can contain.
+    return hmac.compare_digest(expected.encode(), header.encode())
 
 
 def sign(secret: str, body: bytes) -> str:
@@ -63,7 +67,20 @@ def sign(secret: str, body: bytes) -> str:
 
 
 def _str(value: Any) -> str:
-    return value if isinstance(value, str) else ""
+    """Text that PostgreSQL can store: no NUL character nor lone surrogate."""
+    if not isinstance(value, str):
+        return ""
+    return value.encode("utf-8", "replace").decode().replace("\x00", "")
+
+
+def _from_fork(repository: Repository, head: dict[str, Any]) -> bool:
+    """Whether a PR comes from another repository. Its branch then proves nothing: anyone can fork
+    and name a branch like a task's. `head.repo` is null when the fork was deleted, and absent only
+    from the fake runtime's payloads."""
+    if "repo" not in head:
+        return False
+    full_name = _str(_dict(head["repo"]).get("full_name"))
+    return full_name.lower() != repository.full_name.lower()
 
 
 def _dict(value: Any) -> dict[str, Any]:
@@ -99,11 +116,14 @@ class WebhookProcessor:
             ("issues", "edited"): self._issue_edited,
             ("pull_request", "opened"): self._pr_opened,
             ("pull_request", "reopened"): self._pr_opened,
+            ("pull_request", "synchronize"): self._pr_updated,
             ("pull_request", "closed"): self._pr_closed,
         }.get((event, action))
         if handler is None:
             return WebhookResult("ignored", f"unhandled event {event}.{action}")
         result = await handler(session, repository, payload)
+        if result.retry:
+            await session.execute(delete(WebhookDelivery).where(WebhookDelivery.id == inserted))
         await session.flush()
         return result
 
@@ -175,7 +195,7 @@ class WebhookProcessor:
                 exc_info=True,
                 extra={"project_id": str(project.id), "issue": number},
             )
-            return WebhookResult("ignored", "permission check failed")
+            return WebhookResult("ignored", "permission check failed", retry=True)
         if not has_write_access(permission):
             return WebhookResult("ignored", "sender lacks write access")
 
@@ -235,10 +255,13 @@ class WebhookProcessor:
         self, session: AsyncSession, repository: Repository, payload: dict[str, Any]
     ) -> WebhookResult:
         pr = _dict(payload.get("pull_request"))
-        head_ref = _str(_dict(pr.get("head")).get("ref"))
+        head = _dict(pr.get("head"))
+        head_ref = _str(head.get("ref"))
         number = pr.get("number")
         if not head_ref or not isinstance(number, int):
             return WebhookResult("ignored", "malformed pull request")
+        if _from_fork(repository, head):
+            return WebhookResult("ignored", "pull request from a fork")
         task = await session.scalar(
             select(Task)
             .where(
@@ -262,6 +285,31 @@ class WebhookProcessor:
             )
         )
         await transition(session, task, TaskStatus.review, Actor.github(login))
+        return WebhookResult("processed", "task in review")
+
+    async def _pr_updated(
+        self, session: AsyncSession, repository: Repository, payload: dict[str, Any]
+    ) -> WebhookResult:
+        """Push on an open PR. After a relaunch from `review` the PR already exists: GitHub sends
+        no `opened`, the push of the new attempt is what delivers the work."""
+        number = _dict(payload.get("pull_request")).get("number")
+        if not isinstance(number, int):
+            return WebhookResult("ignored", "malformed pull request")
+        task = await session.scalar(
+            select(Task)
+            .where(
+                Task.repository_id == repository.id,
+                Task.pr_number == number,
+                Task.status == TaskStatus.running,
+            )
+            .with_for_update()
+        )
+        if task is None:
+            return WebhookResult("ignored", "no running task for this pull request")
+        login = _str(_dict(payload.get("sender")).get("login")) or "unknown"
+        await transition(
+            session, task, TaskStatus.review, Actor.github(login), reason="PR mise à jour"
+        )
         return WebhookResult("processed", "task in review")
 
     async def _pr_closed(

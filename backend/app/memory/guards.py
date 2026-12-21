@@ -65,6 +65,8 @@ def check_entry(title: str, content: str, tags: Iterable[str]) -> list[str]:
         raise MemoryGuardError(
             "validation_error", f"content must be at most {CONTENT_MAX} characters"
         )
+    if "\x00" in title or "\x00" in content:
+        raise MemoryGuardError("validation_error", "NUL characters are not allowed")
     unique = list(dict.fromkeys(tags))
     # Secrets first: later messages must never echo a value that could be one.
     check_no_secret(title, content, *unique)

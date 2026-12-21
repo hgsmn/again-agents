@@ -311,6 +311,50 @@ async def test_relaunch_creates_next_attempt(
     assert (await load_task(maker, task)).attempts == 2
 
 
+async def _relaunch_from_review(maker: async_sessionmaker[AsyncSession], task: Task) -> None:
+    async with maker() as session, session.begin():
+        db_task = await session.get_one(Task, task.id, with_for_update=True)
+        await transition(session, db_task, TaskStatus.review, Actor.github("bot"))
+        await transition(session, db_task, TaskStatus.todo, Actor.human("u"), feedback="Again")
+
+
+async def test_relaunch_while_the_previous_sandbox_is_alive(
+    maker: async_sessionmaker[AsyncSession], scheduler: Scheduler, runtime: FakeRuntime
+) -> None:
+    """The agent opened its PR and still runs: the relaunch stops it, then starts attempt 2."""
+    _, [task] = await seed(maker, 1)
+    await scheduler.schedule_once()
+    await _relaunch_from_review(maker, task)
+    await scheduler.tick()
+    assert [name for _, name in runtime.deleted] == [runtime.created[0].name]
+    assert [r.status for r in await runs_of(maker, task)] == [RunStatus.deleted, RunStatus.creating]
+    assert (await load_task(maker, task)).status is TaskStatus.running
+
+
+async def test_undeletable_sandbox_does_not_block_the_project(
+    maker: async_sessionmaker[AsyncSession],
+    scheduler: Scheduler,
+    runtime: FakeRuntime,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A relaunched task waits for its previous sandbox; the other tasks of the project go on."""
+    _, [task, other] = await seed(maker, 2, max_concurrent_runs=2)
+    async with maker() as session, session.begin():
+        (await session.get_one(Task, other.id)).status = TaskStatus.needs_decision
+    await scheduler.schedule_once()
+    await _relaunch_from_review(maker, task)
+    async with maker() as session, session.begin():
+        (await session.get_one(Task, other.id)).status = TaskStatus.todo
+
+    async def broken_delete(workspace: str, name: str) -> None:
+        raise RuntimeError("gateway down")
+
+    monkeypatch.setattr(runtime, "delete", broken_delete)
+    await scheduler.tick()
+    assert (await load_task(maker, task)).status is TaskStatus.todo
+    assert (await load_task(maker, other)).status is TaskStatus.running
+
+
 # --- Reconciliation -----------------------------------------------------------------------------
 
 

@@ -57,9 +57,8 @@ async def create_task(
         )
     number = await next_task_number(session, project.id)
     max_position = await session.scalar(
-        select(func.max(Task.position)).where(
-            Task.project_id == project.id, Task.status == TaskStatus.todo
-        )
+        # Every status: a task relaunched later keeps its position, which must stay unique.
+        select(func.max(Task.position)).where(Task.project_id == project.id)
     )
     task_id = uuid.uuid4()
     task = Task(

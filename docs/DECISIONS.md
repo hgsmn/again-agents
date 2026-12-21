@@ -408,3 +408,17 @@ Applique-les sans attendre de validation ; elles sont faciles à changer ensuite
 - **2026-12-21, correctif** — Une exécution qui se termine avec succès alors que sa tâche n'est plus `running` (PR déjà
   ouverte, tâche en `review`) a pour raison « agent finished » et non « agent finished without opening a pull
   request » (message trompeur vu dans la démo, panneau de détail de la tâche).
+- **2026-12-21, audit** — Relance pendant que l'ancienne sandbox vit encore (la PR est ouverte, l'agent n'a pas fini) :
+  `transition()` vers `todo` marque l'exécution active pour suppression, et le scheduler ne prend une tâche que si elle n'a
+  plus d'exécution active. Avant, l'index « une exécution active par tâche » faisait échouer le démarrage à chaque tour et
+  bloquait toutes les tâches `todo` du projet.
+- **2026-12-21, audit** — `pull_request.synchronize` (absent du tableau SPEC §7.1) : un push sur la PR liée d'une tâche
+  `running` la fait passer en `review`. Après une relance depuis `review`, la PR existe déjà et GitHub n'envoie pas
+  `opened` ; la tâche finissait en `needs_decision` alors que l'agent avait livré. Tout push compte, même humain.
+- **2026-12-21, audit** — `pull_request.opened` est ignoré si `head.repo` n'est pas le dépôt de la tâche : n'importe qui peut
+  ouvrir depuis un fork une PR dont la branche porte le nom d'une branche de tâche.
+- **2026-12-21, audit** — Vérification de droits en échec (GitHub injoignable) : toujours aucune tâche et un 202, mais la
+  livraison n'est plus enregistrée, donc « Redeliver » depuis GitHub fonctionne. Corps de webhook limité à 25 Mo (413).
+- **2026-12-21, audit** — Erreur PostgreSQL de classe 22 (caractère NUL...) → 422 et non 500 ; les textes venus de GitHub
+  sont nettoyés au lieu d'être refusés. La `position` d'une nouvelle tâche suit le maximum du projet, tous états confondus
+  (remplace la règle de T06), pour qu'une tâche relancée n'ait pas la même position qu'une autre.

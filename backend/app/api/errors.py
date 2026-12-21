@@ -9,7 +9,7 @@ from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import DBAPIError, IntegrityError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.domain.tasks import FeedbackRequired, InvalidTransition
@@ -60,6 +60,7 @@ _HTTP_CODES = {
     404: "not_found",
     405: "method_not_allowed",
     409: "conflict",
+    413: "payload_too_large",
     422: "validation_error",
     503: "unavailable",
 }
@@ -85,6 +86,17 @@ async def _feedback_required(request: Request, exc: Exception) -> JSONResponse:
 async def _integrity_error(request: Request, exc: Exception) -> JSONResponse:
     # Uniqueness races (check-then-insert) end up here: report a conflict, never a 500.
     return error_response(status.HTTP_409_CONFLICT, "conflict", "resource already exists")
+
+
+async def _database_error(request: Request, exc: Exception) -> JSONResponse:
+    """SQLSTATE class 22 (data exception): the client sent a value PostgreSQL cannot store, such as
+    a NUL character. Anything else is a server error."""
+    assert isinstance(exc, DBAPIError)
+    if not str(getattr(exc.orig, "sqlstate", None) or "").startswith("22"):
+        raise exc
+    return error_response(
+        status.HTTP_422_UNPROCESSABLE_CONTENT, "validation_error", "unsupported character or value"
+    )
 
 
 async def _http_exception(request: Request, exc: Exception) -> JSONResponse:
@@ -121,5 +133,6 @@ def install_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(InvalidTransition, _invalid_transition)
     app.add_exception_handler(FeedbackRequired, _feedback_required)
     app.add_exception_handler(IntegrityError, _integrity_error)
+    app.add_exception_handler(DBAPIError, _database_error)
     app.add_exception_handler(StarletteHTTPException, _http_exception)
     app.add_exception_handler(RequestValidationError, _validation)

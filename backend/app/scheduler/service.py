@@ -137,7 +137,15 @@ class Scheduler:
                 return None
             task = await session.scalar(
                 select(Task)
-                .where(Task.project_id == project_id, Task.status == TaskStatus.todo)
+                .where(
+                    Task.project_id == project_id,
+                    Task.status == TaskStatus.todo,
+                    # A relaunched task waits until its previous sandbox is deleted (one active
+                    # run per task), without holding up the other tasks of the project.
+                    ~select(Run.id)
+                    .where(Run.task_id == Task.id, Run.status.in_(ACTIVE_RUN_STATUSES))
+                    .exists(),
+                )
                 .order_by(Task.position, Task.created_at)
                 .limit(1)
                 .with_for_update(skip_locked=True)

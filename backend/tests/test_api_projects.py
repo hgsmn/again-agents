@@ -288,3 +288,27 @@ async def test_openapi_is_served(app_client: httpx.AsyncClient) -> None:
     r = await app_client.get("/api/openapi.json")
     assert r.status_code == 200
     assert "/api/projects/{project_id}" in r.json()["paths"]
+
+
+# --- Audit: values refused by validation ---------------------------------------------------
+
+
+@pytest.mark.parametrize("group", ["/", " // "])
+async def test_team_group_empty_once_normalized_is_422(
+    app_client: httpx.AsyncClient, group: str
+) -> None:
+    body = {"slug": _uniq("t"), "name": "T", "oidc_group": group}
+    assert (await app_client.post("/api/teams", json=body, headers=ADMIN)).status_code == 422
+
+
+@pytest.mark.parametrize("installation_id", [0, 2**63])
+async def test_installation_id_out_of_range_is_422(
+    app_client: httpx.AsyncClient, team_a: Team, installation_id: int
+) -> None:
+    body = {
+        "team_id": str(team_a.id),
+        "slug": _uniq("p"),
+        "name": "P",
+        "github_installation_id": installation_id,
+    }
+    assert (await app_client.post("/api/projects", json=body, headers=ADMIN)).status_code == 422

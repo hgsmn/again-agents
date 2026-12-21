@@ -200,7 +200,7 @@ class PgMemoryStore:
         if kinds:
             conditions.append(MemoryEntry.kind.in_(list(kinds)))
 
-        text = (query or "").strip()
+        text = (query or "").replace("\x00", " ").strip()  # PostgreSQL refuses NUL
         tsquery = None
         if text and match == "all":
             tsquery = func.websearch_to_tsquery("simple", text)

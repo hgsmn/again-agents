@@ -6,8 +6,9 @@ import uuid
 from datetime import datetime
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
 
+from app.auth.models import normalize_group
 from app.db.models import ProvisioningStatus, TaskStatus
 
 Slug = Annotated[str, StringConstraints(pattern=r"^[a-z0-9-]{2,40}$")]
@@ -15,6 +16,14 @@ RepoFullName = Annotated[
     str, StringConstraints(pattern=r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", max_length=200)
 ]
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+
+
+def _group(value: str) -> str:
+    """`/x` and `x` are the same group (SPEC §3.1): `/` alone names none."""
+    group = normalize_group(value)
+    if not group:
+        raise ValueError("the OIDC group is empty")
+    return group
 
 
 class ORMModel(BaseModel):
@@ -38,7 +47,7 @@ class TeamOut(TeamSummary):
 class TeamCreate(BaseModel):
     slug: Slug
     name: Name
-    oidc_group: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+    oidc_group: Annotated[str, StringConstraints(max_length=200), AfterValidator(_group)]
 
 
 class MeOut(BaseModel):
@@ -87,7 +96,7 @@ class ProjectCreate(BaseModel):
     name: Name
     repositories: list[RepoFullName] = Field(default_factory=list, max_length=50)
     max_concurrent_runs: int = Field(default=3, ge=1, le=20)
-    github_installation_id: int | None = None
+    github_installation_id: int | None = Field(default=None, ge=1, le=2**63 - 1)
 
 
 class ProjectUpdate(BaseModel):

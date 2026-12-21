@@ -29,6 +29,7 @@ from app.db.models import (
     TaskStatus,
 )
 from app.github.fake import FakeGitHubClient
+from app.github.ports import GitHubError
 from app.github.webhooks import sign
 from tests import factories
 
@@ -525,3 +526,109 @@ async def test_slow_permission_check_creates_nothing(
     response = await deliver(app_client, "issues", issue_payload(repo, "labeled"))
     assert response.status_code == 202
     assert await tasks_of(db_session, repo) == []
+
+
+# --- Audit: spoofed, repeated and malformed deliveries ----------------------------------------
+
+
+@pytest.mark.parametrize("head_repo", [{"full_name": "attacker/fork", "id": 999}, None])
+async def test_pr_from_a_fork_is_ignored(
+    app_client: httpx.AsyncClient,
+    fake_github: FakeGitHubClient,
+    repo: Repository,
+    db_session: AsyncSession,
+    head_repo: dict[str, Any] | None,
+) -> None:
+    """Anyone can open a PR from a fork whose branch has the name of a task branch."""
+    task = await linked_task(db_session, repo, TaskStatus.running)
+    payload = pr_payload(repo, "opened", branch=task.branch_name)
+    payload["pull_request"]["head"]["repo"] = head_repo
+    response = await deliver(app_client, "pull_request", payload)
+    assert response.status_code == 202
+    await db_session.refresh(task)
+    assert task.status is TaskStatus.running and task.pr_url is None
+
+
+async def test_push_on_the_open_pr_moves_a_relaunched_task_to_review(
+    app_client: httpx.AsyncClient,
+    fake_github: FakeGitHubClient,
+    repo: Repository,
+    db_session: AsyncSession,
+) -> None:
+    """Relaunch from review: the PR is already open, GitHub only sends `synchronize`."""
+    task = await linked_task(db_session, repo, TaskStatus.running, pr_number=55, attempts=2)
+    payload = pr_payload(repo, "synchronize", branch=task.branch_name)
+    payload["pull_request"]["head"]["repo"] = {"id": REPO_ID, "full_name": repo.full_name}
+    assert (await deliver(app_client, "pull_request", payload)).status_code == 200
+    await db_session.refresh(task)
+    assert task.status is TaskStatus.review
+    kinds = (
+        await db_session.scalars(select(TaskEvent.kind).where(TaskEvent.task_id == task.id))
+    ).all()
+    assert list(kinds) == [TaskEventKind.status_changed]  # not a new pull request
+
+
+@pytest.mark.parametrize("status", [TaskStatus.todo, TaskStatus.needs_decision, TaskStatus.review])
+async def test_push_on_the_pr_of_a_task_without_agent_is_ignored(
+    app_client: httpx.AsyncClient,
+    fake_github: FakeGitHubClient,
+    repo: Repository,
+    db_session: AsyncSession,
+    status: TaskStatus,
+) -> None:
+    task = await linked_task(db_session, repo, status, pr_number=55)
+    payload = pr_payload(repo, "synchronize", branch=task.branch_name)
+    assert (await deliver(app_client, "pull_request", payload)).status_code == 202
+    await db_session.refresh(task)
+    assert task.status is status
+
+
+async def test_failed_permission_check_can_be_redelivered(
+    app_client: httpx.AsyncClient,
+    fake_github: FakeGitHubClient,
+    repo: Repository,
+    db_session: AsyncSession,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fake_github.set_permission(repo.full_name, "maintainer", "write")
+
+    async def down(repo: str, login: str) -> str:
+        raise GitHubError("unreachable")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(fake_github, "get_permission", down)
+        first = await deliver(app_client, "issues", issue_payload(repo, "labeled"), delivery="d-1")
+    assert first.status_code == 202
+    assert await tasks_of(db_session, repo) == []
+    again = await deliver(app_client, "issues", issue_payload(repo, "labeled"), delivery="d-1")
+    assert again.json()["status"] == "processed"
+    assert len(await tasks_of(db_session, repo)) == 1
+
+
+async def test_text_postgres_cannot_store_is_cleaned(
+    app_client: httpx.AsyncClient,
+    fake_github: FakeGitHubClient,
+    repo: Repository,
+    db_session: AsyncSession,
+) -> None:
+    fake_github.set_permission(repo.full_name, "maintainer", "write")
+    payload = issue_payload(repo, "labeled", title="A\x00B", body="lone \ud800 surrogate")
+    assert (await deliver(app_client, "issues", payload)).status_code == 200
+    [task] = await tasks_of(db_session, repo)
+    assert (task.title, task.description) == ("AB", "lone ? surrogate")
+
+
+async def test_non_ascii_signature_is_401(app_client: httpx.AsyncClient, repo: Repository) -> None:
+    body = json.dumps(issue_payload(repo, "labeled")).encode()
+    headers = [(b"X-Hub-Signature-256", "sha256=é".encode("latin-1"))]
+    response = await app_client.post("/api/webhooks/github", content=body, headers=headers)
+    assert response.status_code == 401
+
+
+async def test_oversized_body_is_413(
+    app_client: httpx.AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("app.api.webhooks.MAX_BODY_BYTES", 10)
+    response = await app_client.post("/api/webhooks/github", content=b"x" * 11)
+    assert response.status_code == 413
+    assert response.json()["error"]["code"] == "payload_too_large"

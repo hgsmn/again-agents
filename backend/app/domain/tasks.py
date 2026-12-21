@@ -124,6 +124,9 @@ async def transition(
     if to is S.todo:
         # Relaunch: attempts unchanged, feedback replaced by the new instruction (None clears it).
         task.feedback = feedback
+        # The previous agent may still be alive (it opened its PR, or its deletion is pending): a
+        # task has one active run at most, so stop it before the next attempt.
+        await _mark_runs_for_deletion(session, task, only_active=True)
 
     if to in (S.cancelled, S.done):
         await _mark_runs_for_deletion(session, task, only_active=False)
