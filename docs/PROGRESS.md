@@ -258,3 +258,14 @@
 - `scripts/dev.sh` : `exec npm run dev`, pour que l'arrêt de `make dev` stoppe bien Vite.
 - Corrigé : le job front de la CI enchaînait lint et format en une étape, ce que `test_ci_workflow.py` refusait
   depuis T23 ; deux étapes séparées.
+
+## 2026-12-21 — T29 `OpenShellRuntime` et `OpenShellAdmin`
+
+- Fait : `app/runtime/openshell_client.py` (canal authentifié via le SDK, appels du stub gRPC dans un thread,
+  traduction des erreurs, conversion policy YAML → `SandboxPolicy`), `app/runtime/openshell.py` (runtime),
+  `app/provisioning/openshell.py` (workspaces, providers statiques et GitHub App), branchés dans les factories.
+  `openshell` en extra optionnel du backend et dans le groupe dev (les tests utilisent ses vrais messages protobuf).
+- Tests : `tests/test_openshell.py` (44 tests, stub gRPC simulé) ; un test vérifie qu'en mode fake ni `openshell` ni
+  `grpc` ne sont importés.
+- Profils de providers à importer dans `deploy/openshell/profiles/`, liste de ce qui reste à valider sur un vrai
+  cluster dans `docs/OPENSHELL_INTEGRATION.md`.

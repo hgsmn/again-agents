@@ -31,6 +31,8 @@ class ProvisioningError(Exception):
 
 
 ProviderType = Literal["generic", "github_app_installation"]
+# What the provider holds; the real admin picks the OpenShell provider profile from it (T29).
+ProviderKind = Literal["llm", "memory", "mcp", "github"]
 
 
 @dataclass(frozen=True)
@@ -39,6 +41,7 @@ class ProviderSpec:
 
     name: str
     type: ProviderType = "generic"
+    kind: ProviderKind | None = None
     host: str | None = None  # the provider's credential is only injected towards this host
     credential: SecretStr | None = field(default=None, repr=False)
     config: dict[str, Any] = field(default_factory=dict)

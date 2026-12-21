@@ -12,7 +12,10 @@ from app.provisioning.service import BackgroundProvisioner, ProvisioningService
 
 
 def build_openshell_admin(settings: Settings) -> OpenShellAdmin:
-    raise NotImplementedError("the OpenShell admin client comes with T29 (PROVISIONING=real)")
+    # Imported here: the OpenShell SDK is an optional dependency (extra `openshell`).
+    from app.provisioning.openshell import GrpcOpenShellAdmin
+
+    return GrpcOpenShellAdmin.from_settings(settings)
 
 
 def build_provisioner(

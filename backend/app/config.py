@@ -35,6 +35,17 @@ class Settings(BaseSettings):
     openshell_oidc_issuer: str | None = None
     openshell_client_id: str | None = None
     openshell_client_secret: SecretStr | None = None
+    # Not in SPEC §9, added by T29 (DECISIONS): token audience, private CA, call deadlines,
+    # GitHub App client ID (JWT issuer of the installation provider) and provider profile ids.
+    openshell_oidc_audience: str | None = None
+    openshell_ca_file: str | None = None
+    openshell_timeout_seconds: float = Field(default=30, gt=0)
+    openshell_delete_timeout_seconds: float = Field(default=120, gt=0)
+    openshell_profile_llm: str = "agents-llm"
+    openshell_profile_memory: str = "agents-memory"
+    openshell_profile_mcp: str = "agents-mcp"
+    openshell_profile_github: str = "agents-github-app"
+    github_app_client_id: str | None = None
 
     # Provisioning
     provisioning: Literal["fake", "real"] = "fake"

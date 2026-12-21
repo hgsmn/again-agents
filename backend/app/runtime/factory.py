@@ -10,5 +10,7 @@ from app.runtime.ports import SandboxRuntime
 def build_runtime(settings: Settings, *, pr_hook: PrHook | None = None) -> SandboxRuntime:
     if settings.runtime == "fake":
         return FakeRuntime.from_settings(settings, pr_hook=pr_hook)
-    # OpenShellRuntime comes with T29.
-    raise NotImplementedError("RUNTIME=openshell is not available yet")
+    # Imported here: the OpenShell SDK is an optional dependency (extra `openshell`).
+    from app.runtime.openshell import OpenShellRuntime
+
+    return OpenShellRuntime.from_settings(settings)

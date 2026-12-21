@@ -1,0 +1,31 @@
+# Provider profile of the per-project LiteLLM key (proj-<slug>-llm), see docs/OPENSHELL_INTEGRATION.md.
+# Replace litellm.example.org with LITELLM_PUBLIC_HOST before importing:
+#   openshell profile lint -f agents-llm.yaml && openshell profile import --global -f agents-llm.yaml
+# Binaries must match agent-image/ and DEFAULT_AGENT_BINARIES (backend/app/runtime/policy.py).
+id: agents-llm
+display_name: Agents platform - LiteLLM project key
+description: Per-project LiteLLM virtual key, created by the agents platform
+category: inference
+credentials:
+  - name: api_key
+    description: LiteLLM virtual key of the project
+    env_vars: [LLM_API_KEY]
+    required: true
+    auth_style: bearer
+    header_name: authorization
+endpoints:
+  - host: litellm.example.org
+    port: 443
+    protocol: rest
+    enforcement: enforce
+    rules:
+      - allow: { method: POST, path: "/v1/**" }
+binaries:
+  - /usr/bin/git
+  - /usr/lib/git-core/git-remote-http
+  - /usr/lib/git-core/git-remote-https
+  - /usr/bin/curl
+  - /usr/bin/gh
+  - /usr/bin/node
+  - /usr/local/bin/node
+  - /usr/local/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe

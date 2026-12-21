@@ -1,0 +1,64 @@
+# Provider profile of the GitHub App installation token (proj-<slug>-github), adapted from the
+# OpenShell example providers/github-app.yaml, see docs/OPENSHELL_INTEGRATION.md.
+# The gateway mints the token (refresh strategy github_app_installation) restricted to the project's
+# repositories; the agent receives a placeholder in GH_TOKEN. git uses it through HTTP Basic
+# (gh auth setup-git), which the proxy decodes and resolves.
+# Endpoints here also become network rules of every sandbox the provider is attached to: they are
+# limited to what an agent needs (git smart HTTP, PR creation), the token scope limits repositories.
+# For GitHub Enterprise Server, replace the hosts and token_url (/api/v3/app/installations/...).
+id: agents-github-app
+display_name: Agents platform - GitHub App installation
+description: GitHub App installation tokens minted by the gateway for one project
+category: source_control
+credentials:
+  - name: api_token
+    description: Short-lived GitHub installation token
+    env_vars: [GH_TOKEN]
+    required: true
+    auth_style: bearer
+    header_name: authorization
+    refresh:
+      strategy: github_app_installation
+      token_url: https://api.github.com/app/installations/{installation_id}/access_tokens
+      refresh_before: 300s
+      max_lifetime: 3600s
+      material:
+        - name: client_id
+          description: GitHub App client ID (or app ID) used as the JWT issuer
+          required: true
+        - name: installation_id
+          required: true
+        - name: private_key
+          required: true
+          secret: true
+        - name: repository_ids
+          description: JSON array of the project's repository IDs
+          required: true
+        - name: permissions
+          description: JSON object, contents/pull_requests write, metadata read
+          required: true
+endpoints:
+  - host: api.github.com
+    port: 443
+    protocol: rest
+    enforcement: enforce
+    rules:
+      - allow: { method: GET, path: "/repos/**" }
+      - allow: { method: POST, path: "/repos/*/*/pulls" }
+  - host: github.com
+    port: 443
+    protocol: rest
+    enforcement: enforce
+    rules:
+      - allow: { method: GET, path: "/*/*.git/info/refs" }
+      - allow: { method: POST, path: "/*/*.git/git-upload-pack" }
+      - allow: { method: POST, path: "/*/*.git/git-receive-pack" }
+binaries:
+  - /usr/bin/git
+  - /usr/lib/git-core/git-remote-http
+  - /usr/lib/git-core/git-remote-https
+  - /usr/bin/curl
+  - /usr/bin/gh
+  - /usr/bin/node
+  - /usr/local/bin/node
+  - /usr/local/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe

@@ -322,3 +322,31 @@ Applique-les sans attendre de validation ; elles sont faciles à changer ensuite
 - **2026-12-20, T28** — Derrière l'ingress Onyxia, le serveur de dev Vite refuse un en-tête Host inconnu (403) :
   `DEV_ALLOWED_HOSTS` (liste séparée par des virgules, `.domaine` pour les sous-domaines) l'autorise explicitement,
   plutôt que d'accepter tous les hôtes. Le front relaie `/api` : seul le port 5173 est à ouvrir.
+- **2026-12-21, T29** — OpenShell par le **SDK Python** (`openshell` 0.1.13, extra `openshell` du backend, importé
+  paresseusement), mais tous les appels passent par le stub gRPC généré (`OpenShellStub`) : le `SandboxClient` du SDK
+  sert seulement à construire le canal authentifié (TLS, `ClientCredentialsAuth`), car ses aides ne couvrent ni les
+  providers (création, refresh) ni l'adhésion à un workspace. Stub synchrone, appelé dans un thread. Correspondance
+  exacte dans `docs/OPENSHELL_INTEGRATION.md`. La documentation a été lue dans les dépôts `NVIDIA/OpenShell` (docs,
+  proto, crate `openshell-policy`) et `ai-openshell/sdk-python` : `docs.nvidia.com` n'est pas joignable d'ici.
+- **2026-12-21, T29** — L'API du gateway prend la policy en protobuf (`SandboxPolicy`) ; la conversion depuis le YAML est
+  faite par la CLI. `policy_to_proto` reproduit cette conversion pour le sous-ensemble de nos templates (`ports`
+  prioritaire sur `port`, énumérations `tls`/`enforcement`/`access`) et refuse tout champ inconnu plutôt que de
+  l'ignorer.
+- **2026-12-21, T29** — Providers : OpenShell n'accepte plus de provider sans **profil** ; c'est le profil qui lie une
+  credential à ses hôtes et à ses binaires. Quatre profils (`deploy/openshell/profiles/`) sont importés par
+  l'opérateur au niveau plateforme ; `ProviderSpec.kind` (nouveau champ : `llm`, `memory`, `mcp`, `github`) choisit le
+  profil (`OPENSHELL_PROFILE_*`) et le nom de la variable (`LLM_API_KEY`, `MEMORY_TOKEN`, `MCP_TOKEN`, `GH_TOKEN`).
+  Un provider existant est mis à jour (`UpdateProvider`). Le provider GitHub est créé sans credential et rafraîchi par
+  le gateway (`github_app_installation`, matériel `client_id`, `installation_id`, `repository_ids`, `permissions`,
+  `private_key` secret) : `GITHUB_APP_CLIENT_ID` ajouté, repli sur `GITHUB_APP_ID`. Les endpoints d'un profil
+  s'ajoutent à la policy de la sandbox : le profil GitHub n'autorise que git smart HTTP et la création de PR, le
+  périmètre des dépôts est tenu par le jeton d'installation.
+- **2026-12-21, T29** — Phases → états : voir `docs/OPENSHELL_INTEGRATION.md` ; `UNKNOWN` et `STOPPING` comptent comme
+  `running` (le délai d'exécution du réconciliateur s'applique), toute phase inconnue est `lost`. `restart_policy =
+  NEVER`. OpenShell n'a pas de délai pour le processus principal : `timeout_seconds` reste appliqué par le
+  réconciliateur. Les erreurs gRPC deviennent `SandboxRuntimeError` (message du gateway conservé : la spec de sandbox
+  ne porte aucun secret) ou `ProvisioningError` (code seul : les requêtes de provider portent des secrets).
+- **2026-12-21, T29** — Variables ajoutées (hors SPEC §9) : `OPENSHELL_OIDC_AUDIENCE`, `OPENSHELL_CA_FILE`,
+  `OPENSHELL_TIMEOUT_SECONDS` (30), `OPENSHELL_DELETE_TIMEOUT_SECONDS` (120, Kubernetes peut tenir la suppression
+  jusqu'à l'arrêt du pod), `OPENSHELL_PROFILE_*`, `GITHUB_APP_CLIENT_ID`. Point ouvert de T19 tranché par la doc :
+  le proxy décode `Authorization: Basic` (`user:<placeholder>`) ; git peut garder `gh auth setup-git`.

@@ -145,7 +145,9 @@ class ProvisioningService:
             )
             await self.openshell.ensure_provider(
                 workspace,
-                ProviderSpec(llm_name, host=self.settings.litellm_public_host, credential=key),
+                ProviderSpec(
+                    llm_name, kind="llm", host=self.settings.litellm_public_host, credential=key
+                ),
             )
 
         # 4. MCPoral (optional): never puts the project in error.
@@ -158,6 +160,7 @@ class ProvisioningService:
             ProviderSpec(
                 f"proj-{project.slug}-github",
                 type="github_app_installation",
+                kind="github",
                 config={
                     "installation_id": project.github_installation_id,
                     "repository_ids": [r.github_repo_id for r in repositories],
@@ -177,7 +180,9 @@ class ProvisioningService:
             await session.flush()
             await self.openshell.ensure_provider(
                 workspace,
-                ProviderSpec(memory_name, host=self.settings.memory_host, credential=token),
+                ProviderSpec(
+                    memory_name, kind="memory", host=self.settings.memory_host, credential=token
+                ),
             )
 
     async def _provision_mcporal(self, project: Project, workspace: str) -> None:
@@ -188,7 +193,8 @@ class ProvisioningService:
                 return
             token = await self.mcporal.ensure_project_token(project)
             await self.openshell.ensure_provider(
-                workspace, ProviderSpec(name, host=self.settings.mcporal_host, credential=token)
+                workspace,
+                ProviderSpec(name, kind="mcp", host=self.settings.mcporal_host, credential=token),
             )
         except Exception:
             logger.warning(

@@ -18,6 +18,10 @@ dependencies = [
     "pyyaml>=6.0",
 ]
 
+[project.optional-dependencies]
+# Only needed with RUNTIME=openshell or PROVISIONING=real; imported lazily (T29).
+openshell = ["openshell>=0.1.13,<0.2"]
+
 [dependency-groups]
 dev = [
     "ruff>=0.6",
@@ -26,6 +30,10 @@ dev = [
     "pytest-asyncio>=0.24",
     "respx>=0.21",
     "types-pyyaml>=6.0",
+    # Tests and mypy use the real protobuf messages of the SDK (the gateway itself is mocked).
+    "openshell>=0.1.13,<0.2",
+    "types-grpcio>=1.0",
+    "types-protobuf>=6.32,<7",
 ]
 
 [tool.uv]

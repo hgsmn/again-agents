@@ -135,6 +135,8 @@ def create_app(
                 await owned_github.aclose()
             if isinstance(owned_runtime, FakeRuntime):
                 await owned_runtime.aclose()
+            elif owned_runtime is not None and hasattr(owned_runtime, "close"):
+                owned_runtime.close()  # OpenShellRuntime: closes the gRPC channel
 
     app.router.lifespan_context = lifespan
 

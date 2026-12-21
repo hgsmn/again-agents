@@ -194,7 +194,7 @@ GitHub testée avec des fakes. M9 (OpenShell réel) et M10 (déploiement) vienne
 
 ## M9 — OpenShell réel
 
-- [ ] **T29 — `OpenShellRuntime` et `OpenShellAdmin`** (SPEC §6.1, §6.4)
+- [x] **T29 — `OpenShellRuntime` et `OpenShellAdmin`** (SPEC §6.1, §6.4)
   Lis la documentation OpenShell (SDK Python, CLI, policies, providers, workspaces). Implémente via le SDK si son API
   couvre le besoin, sinon via la CLI. Documente la correspondance exacte dans `docs/DECISIONS.md`.
   *Acceptation* : tests unitaires avec SDK ou sous-processus mockés ; import paresseux (aucune dépendance quand

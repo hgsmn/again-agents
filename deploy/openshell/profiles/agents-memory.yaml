@@ -1,0 +1,31 @@
+# Provider profile of the per-project memory token (proj-<slug>-memory), see docs/OPENSHELL_INTEGRATION.md.
+# Replace the host (MEMORY_HOST) and port (80: in-cluster Service in plain HTTP) before importing:
+#   openshell profile lint -f agents-memory.yaml && openshell profile import --global -f agents-memory.yaml
+id: agents-memory
+display_name: Agents platform - project memory
+description: Bearer token of the project memory MCP service, created by the agents platform
+category: other
+credentials:
+  - name: token
+    description: Memory token of the project (only its SHA-256 is stored by the platform)
+    env_vars: [MEMORY_TOKEN]
+    required: true
+    auth_style: bearer
+    header_name: authorization
+endpoints:
+  - host: agents-memory.agents-platform.svc
+    port: 80
+    protocol: rest
+    enforcement: enforce
+    rules:
+      - allow: { method: POST, path: "/mcp" }
+      - allow: { method: GET, path: "/mcp" }
+binaries:
+  - /usr/bin/git
+  - /usr/lib/git-core/git-remote-http
+  - /usr/lib/git-core/git-remote-https
+  - /usr/bin/curl
+  - /usr/bin/gh
+  - /usr/bin/node
+  - /usr/local/bin/node
+  - /usr/local/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe

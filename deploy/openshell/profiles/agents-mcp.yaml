@@ -1,0 +1,29 @@
+# Provider profile of the optional MCPoral token (proj-<slug>-mcp), see docs/OPENSHELL_INTEGRATION.md.
+# Only needed when MCPORAL_URL is set. Replace the host (MCPORAL_HOST) and path before importing.
+id: agents-mcp
+display_name: Agents platform - MCPoral
+description: Per-project MCPoral token, created by the agents platform
+category: other
+credentials:
+  - name: token
+    description: MCPoral token of the project
+    env_vars: [MCP_TOKEN]
+    required: true
+    auth_style: bearer
+    header_name: authorization
+endpoints:
+  - host: mcporal.example.org
+    port: 443
+    protocol: rest
+    enforcement: enforce
+    rules:
+      - allow: { method: POST, path: "/**" }
+binaries:
+  - /usr/bin/git
+  - /usr/lib/git-core/git-remote-http
+  - /usr/lib/git-core/git-remote-https
+  - /usr/bin/curl
+  - /usr/bin/gh
+  - /usr/bin/node
+  - /usr/local/bin/node
+  - /usr/local/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe
