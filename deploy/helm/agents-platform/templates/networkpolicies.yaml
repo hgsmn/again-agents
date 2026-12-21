@@ -73,6 +73,10 @@ spec:
     - to:
         - namespaceSelector:
             {{- toYaml $np.dns.namespaceSelector | nindent 12 }}
+          {{- with $np.dns.podSelector }}
+          podSelector:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
       ports:
         - port: {{ $np.dns.port }}
           protocol: UDP

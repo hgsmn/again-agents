@@ -393,3 +393,15 @@ Applique-les sans attendre de validation ; elles sont faciles à changer ensuite
   seulement elle (un profil avec sa propre image la garde). Helm n'était pas installé : compilé depuis les sources
   (`go install helm.sh/helm/v3/cmd/helm@v3.22.2`, `get.helm.sh` inaccessible). La CI installe helm
   (`azure/setup-helm`) et lance `make helm-check`.
+- **2026-12-21, T33** — `deploy/dev/values.yaml` : `ENV=dev` (le mode d'authentification dev est refusé en prod),
+  `AUTH_MODE=dev`, runtime, provisioning et GitHub simulés, images `ghcr.io/hgsmn/...:main` en `pullPolicy: Always`,
+  base `agents-pg` (Secret `agents-pg-cluster-app`), pas d'ingress ni de NetworkPolicy (namespaces du contrôleur
+  d'ingress et d'OpenShell inconnus sur Onyxia). Accès par `kubectl port-forward` : front sur 8080, API sur 8000,
+  donc `VITE_API_URL=http://localhost:8000` et `CORS_ORIGINS=http://localhost:8080`. `CORS_ORIGINS` (SPEC §9)
+  n'était appliqué par aucun middleware : `CORSMiddleware` ajouté (origines listées, sans cookies). Option de chart
+  `orchestrator.demoSeed` : initContainer `python -m app.demo_seed` (le seed de `make dev` devient un module de
+  l'image). `make dev-deploy` attend les pods (`--wait`) ; `make helm-check` rend aussi les valeurs de dev.
+- **2026-12-21, T32 (relecture)** — Remarques intégrées en T33 : DNS de la mémoire limité aux pods `k8s-app: kube-dns`,
+  hypothèses documentées dans `values.yaml` (base dans le même namespace, un seul release par namespace à cause du
+  Service `agents-memory`, contrôleur d'ingress en `hostNetwork`, label des namespaces OpenShell supposé, valeurs de
+  prod à renseigner), test de `AGENT_IMAGE` avec un profil qui garde sa propre image.

@@ -7,6 +7,7 @@ from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
@@ -59,6 +60,15 @@ def create_app(
         redoc_url=None,
     )
     install_error_handlers(app)
+    if settings.cors_origins:
+        # Front served from another origin (dev port-forwards, SPEC §9). No cookies: the API
+        # authenticates with a bearer token, or the X-Dev-* headers in dev mode.
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=settings.cors_origins,
+            allow_methods=["*"],
+            allow_headers=["*"],
+        )
     app.include_router(api_router)
     app.state.settings = settings
     app.state.engine = engine

@@ -72,5 +72,7 @@ Authentification : `ClientCredentialsAuth` du SDK (`OPENSHELL_OIDC_ISSUER`, `OPE
 - [ ] Noms de sandbox et valeurs de labels acceptés (UUID, `task-<id>-a<n>`).
 - [ ] LiteLLM (T18) : chemins `/key/generate`, `/key/info`, `/key/delete` et format des erreurs sur la
       version déployée.
+- [ ] Label des namespaces de workspaces OpenShell, utilisé par la NetworkPolicy du service de mémoire
+      (`networkPolicy.sandboxNamespaces` du chart, `openshell.io/workspace: "true"` par défaut, supposé).
 - [ ] Compatibilité de version : SDK et gateway de la même version d'OpenShell ; épinglage à revoir
       (`openshell>=0.1.13,<0.2`).

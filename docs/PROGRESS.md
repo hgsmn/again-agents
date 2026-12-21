@@ -293,3 +293,15 @@
 - Vérifié : `make helm-check` (lint + template), kubeconform strict sur le rendu (14 ressources valides),
   `tests/test_helm_chart.py` (rendu, sécurité, secrets, NetworkPolicies, noms d'images = CI).
 - Outil : helm 3.22.2 compilé avec `go install` dans `~/.local/bin` (pas d'accès à `get.helm.sh`).
+
+## 2026-12-21 — T33 Déploiement de dev sur Onyxia
+
+- Fait : `deploy/dev/values.yaml`, `make dev-deploy` (`--wait`), option `orchestrator.demoSeed` du chart,
+  `CORSMiddleware` (le front en port-forward appelle l'API sur un autre port), section « Déployer sur Onyxia » du README.
+- Vérifié : `helm template` avec les valeurs de dev (dans `make helm-check`), kubeconform strict (10 ressources),
+  `tests/test_helm_chart.py::test_dev_values_for_onyxia`.
+- **Déploiement réel en attente de la CI** : les images `ghcr.io/hgsmn/agents-platform-*:main` n'existent pas encore
+  (registre interrogé le 2026-12-21 : accès refusé, rien n'a été poussé) et cette session n'a ni `kubectl` ni accès au
+  cluster. Après le `git push` et le passage de `images.yml` : `make dev-deploy`, puis `/healthz` par
+  `kubectl port-forward svc/agents-platform 8000:80`.
+- Relecture T32 : rien de bloquant ; remarques intégrées (voir DECISIONS).

@@ -517,9 +517,27 @@ async def test_agent_image_replaces_the_seed_image_only(
         litellm_public_host="litellm.example.org",
         agent_image=image,
     )
-    await seed(maker, 1)
-    await Scheduler(maker, runtime, settings).schedule_once()
-    [spec] = runtime.created
-    assert spec.image == image
-    # A profile with its own image keeps it (the seed image is the only one replaced).
+    project, _ = await seed(maker, 2)
+    scheduler = Scheduler(maker, runtime, settings)
+    assert await scheduler.schedule_once() == 2
+    assert {spec.image for spec in runtime.created} == {image}  # global worker, seed image
     assert SEED_AGENT_IMAGE == "agents-platform/agent:dev"
+
+    # A profile with its own image keeps it.
+    project, _ = await seed(maker, 1)
+    async with maker() as session, session.begin():
+        session.add(
+            AgentProfile(
+                project_id=project.id,
+                role="worker",
+                name="custom",
+                image="custom:1",
+                command=["/bin/agent"],
+                policy_template="worker.yaml.j2",
+                model="big",
+                timeout_minutes=5,
+            )
+        )
+    runtime.created.clear()
+    await scheduler.schedule_once()
+    assert [spec.image for spec in runtime.created] == ["custom:1"]

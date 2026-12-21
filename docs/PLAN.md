@@ -219,7 +219,7 @@ GitHub testée avec des fakes. M9 (OpenShell réel) et M10 (déploiement) vienne
   `database.existingSecret` pour lire l'URI depuis le Secret CNPG.
   *Acceptation* : `make helm-check` passe ; valeurs documentées dans `values.yaml`.
 
-- [ ] **T33 — Déploiement de dev sur Onyxia**
+- [x] **T33 — Déploiement de dev sur Onyxia**
   `deploy/dev/values.yaml` (runtime fake, `AUTH_MODE=dev`, images de la CI, base `agents-pg`), `make dev-deploy`.
   *Acceptation* : `helm template` avec ces valeurs passe ; si les images existent déjà sur le registre, déploiement réel
   et `/healthz` joignable par `kubectl port-forward` ; sinon, noter dans PROGRESS que le déploiement attend la CI.

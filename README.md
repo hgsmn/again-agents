@@ -98,6 +98,23 @@ et la tâche passe à Terminé, avec un épisode dans la mémoire du projet. `/c
 Pour vérifier le même parcours sans navigateur : `make test` contient le scénario `tests/test_demo_scenario.py`
 (tâche créée par l'API → `todo → running → review → done` avec le fake, puis épisode en mémoire).
 
+## Déployer sur Onyxia (images de la CI)
+
+Après un `git push` sur `main`, `.github/workflows/images.yml` publie les images
+`ghcr.io/<owner>/agents-platform-{backend,frontend,agent}` (tags `main`, `latest`, `sha-<court>`). Si le dépôt est
+privé, rends les paquets publics sur GitHub ou ajoute un `imagePullSecrets` au chart. Puis, depuis le service VS Code :
+
+```bash
+make db-up        # si la base agents-pg n'existe pas encore
+make dev-deploy   # chart deploy/helm/agents-platform avec deploy/dev/values.yaml (runtime simulé, AUTH_MODE=dev)
+kubectl port-forward svc/agents-platform 8000:80 &           # API : curl http://localhost:8000/healthz
+kubectl port-forward svc/agents-platform-frontend 8080:80 &  # front : http://localhost:8080
+```
+
+Les valeurs de dev appliquent les migrations et les données de démo dans des initContainers, sans Secret à créer
+(tout est simulé), sans ingress ni NetworkPolicy. Pour un vrai déploiement, partir de
+`deploy/helm/agents-platform/values.yaml` (commenté) et de `docs/OPENSHELL_INTEGRATION.md`.
+
 ## Au réveil
 
 1. `docs/PROGRESS.md` : bilan de la nuit.
@@ -109,6 +126,6 @@ Pour vérifier le même parcours sans navigateur : `make test` contient le scén
 ## Ce que la nuit ne peut pas faire
 
 - Brancher le vrai OpenShell, LiteLLM et la GitHub App : il faut le cluster cible et les credentials.
-  Le code d'intégration est écrit et testé avec des mocks ; `docs/OPENSHELL_INTEGRATION.md` listera ce qui reste à valider.
+  Le code d'intégration est écrit et testé avec des mocks ; `docs/OPENSHELL_INTEGRATION.md` liste ce qui reste à valider.
 - Construire les images : c'est le rôle de la CI (`.github/workflows/images.yml`), après un `git push` que tu feras toi-même.
 - MCPoral : non prioritaire, seuls un port et un fake sont prévus ; la plateforme fonctionne sans.

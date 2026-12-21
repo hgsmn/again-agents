@@ -23,7 +23,8 @@ fullnameOverride: ""
 database:
   existingSecret: agents-pg-cluster-app
   uriKey: uri
-  # Pods of the database, for the egress NetworkPolicies (CNPG labels its pods with cnpg.io/cluster).
+  # Pods of the database, for the egress NetworkPolicy of the memory service (CNPG labels its pods
+  # with cnpg.io/cluster). The database must run in the release namespace.
   podSelector:
     cnpg.io/cluster: agents-pg-cluster
   port: 5432
@@ -36,7 +37,10 @@ secrets:
 
 # -- Non-secret settings of the backend (SPEC §9), rendered in a ConfigMap shared by the orchestrator
 # and the memory service. Any variable of backend/app/config.py can be added here.
-# MEMORY_HOST, MEMORY_PUBLIC_URL and AGENT_IMAGE are computed by the chart when left empty.
+# MEMORY_HOST, MEMORY_PUBLIC_URL and AGENT_IMAGE are computed by the chart when left empty; other
+# empty values are left out (the backend default applies). The defaults describe production: set at
+# least OIDC_ISSUER, OPENSHELL_*, LITELLM_*, GITHUB_APP_ID and secrets.existingSecret, otherwise the
+# orchestrator starts but provisioning and runs fail.
 config:
   ENV: prod
   AUTH_MODE: oidc
@@ -58,6 +62,7 @@ config:
   GITHUB_APP_ID: ""
   GITHUB_TRIGGER_LABEL: agent
   SCHEDULER_INTERVAL_SECONDS: "5"
+  # Only for a front served from another origin (behind the ingress, front and API share one).
   CORS_ORIGINS: ""
   LOG_LEVEL: INFO
   AGENT_IMAGE: ""
@@ -67,6 +72,8 @@ config:
 orchestrator:
   # Migrations (alembic upgrade head) in an initContainer before the orchestrator starts.
   migrations: true
+  # Demo data (team equipe-demo, two projects, tasks) after the migrations; idempotent. Dev only.
+  demoSeed: false
   # Addresses whose X-Forwarded-* headers uvicorn trusts. The NetworkPolicy only lets the ingress in.
   forwardedAllowIps: "*"
   service:
@@ -83,6 +90,7 @@ orchestrator:
 memory:
   replicas: 1
   # Service name: MEMORY_HOST of the sandbox policy and of the agents-memory provider profile.
+  # Fixed name: one release of the chart per namespace.
   serviceName: agents-memory
   service:
     port: 80
@@ -125,6 +133,7 @@ ingress:
 networkPolicy:
   enabled: true
   # Where the ingress controller runs: the only source allowed to reach the orchestrator and the front.
+  # A controller in hostNetwork matches no namespaceSelector: disable the policies or adapt them.
   ingressController:
     namespaceSelector:
       matchLabels:
@@ -132,15 +141,18 @@ networkPolicy:
     podSelector: {}
   # Namespaces of the OpenShell workspaces (sandboxes), allowed to reach the memory service.
   # Empty matchLabels would select every namespace: set the label your OpenShell installation puts on
-  # workspace namespaces.
+  # workspace namespaces (the default is an assumption, to check: docs/OPENSHELL_INTEGRATION.md).
   sandboxNamespaces:
     matchLabels:
       openshell.io/workspace: "true"
-  # DNS for the egress-restricted memory service.
+  # DNS for the egress-restricted memory service (adapt for NodeLocal DNSCache or OpenShift).
   dns:
     namespaceSelector:
       matchLabels:
         kubernetes.io/metadata.name: kube-system
+    podSelector:
+      matchLabels:
+        k8s-app: kube-dns
     port: 53
 
 # -- ServiceAccounts: one per component, no Role or RoleBinding (no Kubernetes rights), token not mounted.

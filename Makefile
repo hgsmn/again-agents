@@ -53,6 +53,8 @@ api-client:
 helm-check:
 	helm lint deploy/helm/agents-platform
 	helm template agents-platform deploy/helm/agents-platform >/dev/null
+	helm template agents-platform deploy/helm/agents-platform -f deploy/dev/values.yaml >/dev/null
 
 dev-deploy:
-	helm upgrade --install agents-platform deploy/helm/agents-platform -f deploy/dev/values.yaml
+	helm upgrade --install agents-platform deploy/helm/agents-platform -f deploy/dev/values.yaml --wait --timeout 5m
+	@echo "Health: kubectl port-forward svc/agents-platform 8000:80, then curl http://localhost:8000/healthz"

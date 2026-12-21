@@ -1,0 +1,55 @@
+# Dev deployment on Onyxia (T33): fake runtime, dev authentication, images from the CI,
+# database = CNPG cluster `agents-pg` of `make db-up`. Install with: make dev-deploy
+# No ingress: reach the services with kubectl port-forward (see README, « Déployer sur Onyxia »):
+# front on localhost:8080, API on localhost:8000.
+
+images:
+  registry: ghcr.io/hgsmn
+  # Pushed by .github/workflows/images.yml on every push to main.
+  tag: main
+  pullPolicy: Always
+
+database:
+  existingSecret: agents-pg-cluster-app
+  uriKey: uri
+  podSelector:
+    cnpg.io/cluster: agents-pg-cluster
+
+orchestrator:
+  # Team equipe-demo with two projects, as with `make dev`.
+  demoSeed: true
+
+# No secret needed: runtime, provisioning and GitHub are all simulated.
+secrets:
+  existingSecret: ""
+
+config:
+  ENV: dev
+  AUTH_MODE: dev
+  RUNTIME: fake
+  PROVISIONING: fake
+  GITHUB_MODE: fake
+  FAKE_SIMULATE_PR: "true"
+  FAKE_RUN_SECONDS: "20"
+  FAKE_MERGE_SECONDS: "30"
+  LITELLM_PUBLIC_HOST: litellm.example.org
+  # Front reached through `kubectl port-forward svc/agents-platform-frontend 8080:80`.
+  CORS_ORIGINS: http://localhost:8080
+  LOG_LEVEL: INFO
+
+frontend:
+  env:
+    VITE_AUTH_MODE: dev
+    VITE_DEV_USER: dev-user
+    VITE_DEV_GROUPS: equipe-demo
+    # The front calls the orchestrator directly through its own port-forward.
+    VITE_API_URL: http://localhost:8000
+    VITE_OIDC_ISSUER_URI: ""
+
+ingress:
+  enabled: false
+
+# The namespaces of an Onyxia cluster's ingress controller and of OpenShell are not known here:
+# without an ingress and with the fake runtime, the policies would only block port-forwards' peers.
+networkPolicy:
+  enabled: false

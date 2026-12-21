@@ -223,3 +223,31 @@ async def _drive_to(session: AsyncSession, task: Task, target: TaskStatus, repo:
     run.ended_at = datetime.now(UTC)
     await transition(session, task, TaskStatus.done, github)
     return run
+
+
+async def main() -> int:
+    """`python -m app.demo_seed`: dev data in DATABASE_URL (make dev, chart option demoSeed)."""
+    import sys
+
+    from app.config import get_settings
+    from app.db.session import make_engine
+
+    url = get_settings().database_url
+    if url is None:
+        print("DATABASE_URL is not set (see make db-env)", file=sys.stderr)
+        return 1
+    engine = make_engine(url.get_secret_value())
+    try:
+        async with AsyncSession(engine, expire_on_commit=False) as session:
+            created = await seed_demo(session)
+            await session.commit()
+    finally:
+        await engine.dispose()
+    print("demo data created" if created else "demo data already present", file=sys.stderr)
+    return 0
+
+
+if __name__ == "__main__":
+    import asyncio
+
+    raise SystemExit(asyncio.run(main()))

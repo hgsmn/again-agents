@@ -33,21 +33,30 @@ spec:
       {{- end }}
       securityContext:
         {{- include "agents.podSecurity" . | nindent 8 }}
+      {{- $init := list }}
       {{- if .Values.orchestrator.migrations }}
+      {{- $init = append $init (dict "name" "migrations" "command" (list "alembic" "upgrade" "head")) }}
+      {{- end }}
+      {{- if .Values.orchestrator.demoSeed }}
+      {{- $init = append $init (dict "name" "demo-seed" "command" (list "python" "-m" "app.demo_seed")) }}
+      {{- end }}
+      {{- with $init }}
       initContainers:
-        - name: migrations
-          image: {{ include "agents.image" (dict "ctx" . "name" .Values.images.backend) }}
-          imagePullPolicy: {{ .Values.images.pullPolicy }}
-          command: ["alembic", "upgrade", "head"]
-          {{- include "agents.backendEnv" . | nindent 10 }}
+        {{- range . }}
+        - name: {{ .name }}
+          image: {{ include "agents.image" (dict "ctx" $ "name" $.Values.images.backend) }}
+          imagePullPolicy: {{ $.Values.images.pullPolicy }}
+          command: {{ toJson .command }}
+          {{- include "agents.backendEnv" $ | nindent 10 }}
           securityContext:
-            {{- include "agents.containerSecurity" . | nindent 12 }}
+            {{- include "agents.containerSecurity" $ | nindent 12 }}
             readOnlyRootFilesystem: true
           volumeMounts:
             - name: tmp
               mountPath: /tmp
           resources:
-            {{- toYaml .Values.orchestrator.resources | nindent 12 }}
+            {{- toYaml $.Values.orchestrator.resources | nindent 12 }}
+        {{- end }}
       {{- end }}
       containers:
         - name: orchestrator

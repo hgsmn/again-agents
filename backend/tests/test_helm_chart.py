@@ -17,7 +17,12 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 CHART = ROOT / "deploy" / "helm" / "agents-platform"
-SECRET_KEYS = ("OPENSHELL_CLIENT_SECRET", "LITELLM_MASTER_KEY", "GITHUB_APP_PRIVATE_KEY")
+SECRET_KEYS = (
+    "OPENSHELL_CLIENT_SECRET",
+    "LITELLM_MASTER_KEY",
+    "GITHUB_APP_PRIVATE_KEY",
+    "GITHUB_WEBHOOK_SECRET",
+)
 
 
 def helm_binary() -> str | None:
@@ -139,3 +144,39 @@ def test_ingress_routes_the_api_to_the_orchestrator() -> None:
         for p in ingress["spec"]["rules"][0]["http"]["paths"]
     }
     assert paths == {"/api": "agents-platform", "/": "agents-platform-frontend"}
+
+
+def test_dev_values_for_onyxia() -> None:
+    helm = helm_binary()
+    if helm is None:
+        pytest.skip("helm is not installed")
+    result = subprocess.run(  # noqa: S603
+        [
+            helm,
+            "template",
+            "agents-platform",
+            str(CHART),
+            "-f",
+            str(ROOT / "deploy/dev/values.yaml"),
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    docs = [doc for doc in yaml.safe_load_all(result.stdout) if doc]
+    config = by_kind(docs, "ConfigMap")["agents-platform-config"]["data"]
+    assert config["RUNTIME"] == "fake"
+    assert config["AUTH_MODE"] == "dev" and config["ENV"] == "dev"  # dev auth is refused in prod
+    assert config["PROVISIONING"] == "fake" and config["GITHUB_MODE"] == "fake"
+    orchestrator = by_kind(docs, "Deployment")["agents-platform-orchestrator"]
+    init = orchestrator["spec"]["template"]["spec"]["initContainers"]
+    assert [c["name"] for c in init] == ["migrations", "demo-seed"]
+    assert init[1]["command"] == ["python", "-m", "app.demo_seed"]
+    for container in containers(orchestrator):
+        assert container["image"] == "ghcr.io/hgsmn/agents-platform-backend:main"
+        assert "envFrom" in container and len(container["envFrom"]) == 1  # no Secret needed
+        env = {e["name"]: e for e in container["env"]}
+        assert env["DATABASE_URL"]["valueFrom"]["secretKeyRef"]["name"] == "agents-pg-cluster-app"
+    assert not by_kind(docs, "Ingress") and not by_kind(docs, "NetworkPolicy")
+    # The front talks to the API through port-forwards: its origin is allowed.
+    assert config["CORS_ORIGINS"] == "http://localhost:8080"
