@@ -1,0 +1,84 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "agents.fullname" . }}-memory
+  labels:
+    {{- include "agents.labels" . | nindent 4 }}
+    app.kubernetes.io/component: memory
+spec:
+  replicas: {{ .Values.memory.replicas }}
+  selector:
+    matchLabels:
+      {{- include "agents.selector" (dict "ctx" . "component" "memory") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "agents.labels" . | nindent 8 }}
+        app.kubernetes.io/component: memory
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        {{- with .Values.memory.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      serviceAccountName: {{ include "agents.fullname" . }}-memory
+      automountServiceAccountToken: false
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        {{- include "agents.podSecurity" . | nindent 8 }}
+      containers:
+        - name: memory
+          image: {{ include "agents.image" (dict "ctx" . "name" .Values.images.backend) }}
+          imagePullPolicy: {{ .Values.images.pullPolicy }}
+          # Same image as the orchestrator, other command (SPEC §10.6).
+          command: ["uvicorn", "app.memory_main:app", "--host", "0.0.0.0", "--port", "8001", "--no-server-header"]
+          {{- include "agents.backendEnv" . | nindent 10 }}
+          ports:
+            - name: http
+              containerPort: 8001
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 20
+          readinessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 10
+          securityContext:
+            {{- include "agents.containerSecurity" . | nindent 12 }}
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            {{- toYaml .Values.memory.resources | nindent 12 }}
+      volumes:
+        {{- include "agents.tmpVolume" . | nindent 8 }}
+      {{- with .Values.memory.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.memory.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.memory.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.memory.serviceName }}
+  labels:
+    {{- include "agents.labels" . | nindent 4 }}
+    app.kubernetes.io/component: memory
+spec:
+  selector:
+    {{- include "agents.selector" (dict "ctx" . "component" "memory") | nindent 4 }}
+  ports:
+    - name: http
+      port: {{ .Values.memory.service.port }}
+      targetPort: http

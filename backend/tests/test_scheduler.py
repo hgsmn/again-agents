@@ -35,7 +35,7 @@ from app.domain.tasks import Actor, transition
 from app.runtime.fake import FakeRuntime
 from app.runtime.ports import SandboxState
 from app.scheduler.loop import SCHEDULER_LOCK_KEY, adopt_active_runs, run_scheduler_loop
-from app.scheduler.service import Scheduler
+from app.scheduler.service import SEED_AGENT_IMAGE, Scheduler
 from tests import factories
 from tests.conftest import create_schema, database_url, drop_schema, new_schema_name
 
@@ -505,3 +505,21 @@ async def test_app_lifespan_adopts_runs_and_stops_cleanly(
         await asyncio.sleep(0.05)
     # The injected runtime is not closed by the app: the adopted sandbox still exists.
     assert await runtime.get_state("ws-demo", run.sandbox_name) is SandboxState.RUNNING
+
+
+async def test_agent_image_replaces_the_seed_image_only(
+    maker: async_sessionmaker[AsyncSession], runtime: FakeRuntime
+) -> None:
+    image = "ghcr.io/acme/agents-platform-agent:latest"
+    settings = Settings(
+        env="test",
+        database_url=None,
+        litellm_public_host="litellm.example.org",
+        agent_image=image,
+    )
+    await seed(maker, 1)
+    await Scheduler(maker, runtime, settings).schedule_once()
+    [spec] = runtime.created
+    assert spec.image == image
+    # A profile with its own image keeps it (the seed image is the only one replaced).
+    assert SEED_AGENT_IMAGE == "agents-platform/agent:dev"

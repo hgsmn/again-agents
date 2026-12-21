@@ -5,7 +5,7 @@ from __future__ import annotations
 from functools import lru_cache
 from typing import Annotated, Literal
 
-from pydantic import Field, SecretStr, model_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
@@ -46,6 +46,10 @@ class Settings(BaseSettings):
     openshell_profile_mcp: str = "agents-mcp"
     openshell_profile_github: str = "agents-github-app"
     github_app_client_id: str | None = None
+
+    # Image of agent profiles still on the image of the seed migration (`agents-platform/agent:dev`,
+    # T32): the CI image, e.g. ghcr.io/<owner>/agents-platform-agent:latest. Empty = no override.
+    agent_image: str = ""
 
     # Provisioning
     provisioning: Literal["fake", "real"] = "fake"
@@ -92,6 +96,17 @@ class Settings(BaseSettings):
                 if key.lower() == "cors_origins" and isinstance(data[key], str):
                     data[key] = [o.strip() for o in data[key].split(",") if o.strip()]
         return data
+
+    @field_validator("database_url", "test_database_url", mode="before")
+    @classmethod
+    def _asyncpg_driver(cls, value: object) -> object:
+        """Accept the `uri` of the CNPG Secret as is (`postgresql://...`, T32)."""
+        raw = value.get_secret_value() if isinstance(value, SecretStr) else value
+        if isinstance(raw, str):
+            for prefix in ("postgresql://", "postgres://"):
+                if raw.startswith(prefix):
+                    return "postgresql+asyncpg://" + raw[len(prefix) :]
+        return value
 
     @model_validator(mode="after")
     def _check_safety(self) -> Settings:

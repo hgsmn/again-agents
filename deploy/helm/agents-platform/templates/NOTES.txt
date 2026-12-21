@@ -1,0 +1,13 @@
+agents-platform {{ .Chart.AppVersion }} installed in {{ .Release.Namespace }}.
+
+Orchestrator: {{ include "agents.fullname" . }} (port {{ .Values.orchestrator.service.port }})
+Memory service: {{ .Values.memory.serviceName }} -> http://{{ include "agents.memoryHost" . }}/mcp
+Front: {{ include "agents.fullname" . }}-frontend
+{{- if .Values.ingress.enabled }}
+URL: http{{ if .Values.ingress.tls }}s{{ end }}://{{ .Values.ingress.host }}/
+{{- else }}
+
+Health check:
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "agents.fullname" . }} 8000:{{ .Values.orchestrator.service.port }}
+  curl http://localhost:8000/healthz
+{{- end }}

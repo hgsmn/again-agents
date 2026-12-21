@@ -1,0 +1,7 @@
+apiVersion: v2
+name: agents-platform
+description: Orchestrator, shared memory service and front of the code agents platform
+type: application
+version: 0.1.0
+# Default image tag; the CI pushes latest, main, sha-<short> and X.Y.Z (.github/workflows/images.yml).
+appVersion: "latest"

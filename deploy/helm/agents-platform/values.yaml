@@ -1,0 +1,148 @@
+# Values of the agents-platform chart (T32). Secrets are never created by the chart: it only reads
+# existing Secrets (database.existingSecret, secrets.existingSecret).
+
+# -- Images built by the CI (.github/workflows/images.yml): <registry>/<name>:<tag>.
+images:
+  registry: ghcr.io/hgsmn
+  # Empty = Chart.appVersion ("latest"). Prefer an immutable tag (sha-<short> or X.Y.Z) in production.
+  tag: ""
+  pullPolicy: IfNotPresent
+  backend: agents-platform-backend
+  frontend: agents-platform-frontend
+  # Image of the agent run in OpenShell sandboxes; passed to the orchestrator as AGENT_IMAGE.
+  agent: agents-platform-agent
+
+# -- Pull secrets for a private registry (names of existing Secrets).
+imagePullSecrets: []
+
+nameOverride: ""
+fullnameOverride: ""
+
+# -- PostgreSQL. The URI is read from a Secret, e.g. the `<cluster>-app` Secret created by CloudNativePG,
+# whose key `uri` holds postgresql://user:password@host:port/db (the backend switches to asyncpg itself).
+database:
+  existingSecret: agents-pg-cluster-app
+  uriKey: uri
+  # Pods of the database, for the egress NetworkPolicies (CNPG labels its pods with cnpg.io/cluster).
+  podSelector:
+    cnpg.io/cluster: agents-pg-cluster
+  port: 5432
+
+# -- Secret with the backend's sensitive settings (optional keys, all read as environment variables):
+# OPENSHELL_CLIENT_SECRET, LITELLM_MASTER_KEY, GITHUB_APP_PRIVATE_KEY, GITHUB_WEBHOOK_SECRET.
+# Empty = none (fake runtime, fake provisioning, fake GitHub).
+secrets:
+  existingSecret: ""
+
+# -- Non-secret settings of the backend (SPEC §9), rendered in a ConfigMap shared by the orchestrator
+# and the memory service. Any variable of backend/app/config.py can be added here.
+# MEMORY_HOST, MEMORY_PUBLIC_URL and AGENT_IMAGE are computed by the chart when left empty.
+config:
+  ENV: prod
+  AUTH_MODE: oidc
+  OIDC_ISSUER: ""
+  OIDC_AUDIENCE: ""
+  RUNTIME: openshell
+  PROVISIONING: real
+  OPENSHELL_GATEWAY: ""
+  OPENSHELL_OIDC_ISSUER: ""
+  OPENSHELL_CLIENT_ID: ""
+  LITELLM_ADMIN_URL: ""
+  LITELLM_PUBLIC_HOST: ""
+  PROJECT_LLM_BUDGET: "100"
+  MCPORAL_URL: ""
+  MCPORAL_HOST: ""
+  MEMORY_HOST: ""
+  MEMORY_PUBLIC_URL: ""
+  GITHUB_MODE: app
+  GITHUB_APP_ID: ""
+  GITHUB_TRIGGER_LABEL: agent
+  SCHEDULER_INTERVAL_SECONDS: "5"
+  CORS_ORIGINS: ""
+  LOG_LEVEL: INFO
+  AGENT_IMAGE: ""
+
+# -- Orchestrator (API, scheduler, GitHub outbox). Always one replica: the scheduler takes a
+# Postgres advisory lock, a second replica would only wait.
+orchestrator:
+  # Migrations (alembic upgrade head) in an initContainer before the orchestrator starts.
+  migrations: true
+  # Addresses whose X-Forwarded-* headers uvicorn trusts. The NetworkPolicy only lets the ingress in.
+  forwardedAllowIps: "*"
+  service:
+    port: 80
+  resources:
+    requests: {cpu: 100m, memory: 256Mi}
+    limits: {memory: 512Mi}
+  podAnnotations: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+# -- Shared memory service (MCP server, SPEC §10.6). Same image as the orchestrator.
+memory:
+  replicas: 1
+  # Service name: MEMORY_HOST of the sandbox policy and of the agents-memory provider profile.
+  serviceName: agents-memory
+  service:
+    port: 80
+  resources:
+    requests: {cpu: 50m, memory: 128Mi}
+    limits: {memory: 256Mi}
+  podAnnotations: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+# -- Front (nginx image of the starter). VITE_* variables are read when the container starts.
+frontend:
+  replicas: 1
+  env:
+    VITE_AUTH_MODE: oidc
+    VITE_OIDC_ISSUER_URI: ""
+    VITE_OIDC_CLIENT_ID: agents-platform
+    # Empty = same origin: the ingress routes /api to the orchestrator.
+    VITE_API_URL: ""
+  service:
+    port: 80
+  resources:
+    requests: {cpu: 10m, memory: 32Mi}
+    limits: {memory: 128Mi}
+  podAnnotations: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+# -- One host: /api to the orchestrator (API and GitHub webhook), everything else to the front.
+ingress:
+  enabled: false
+  className: ""
+  host: agents.example.org
+  annotations: {}
+  # e.g. [{secretName: agents-tls, hosts: [agents.example.org]}]
+  tls: []
+
+networkPolicy:
+  enabled: true
+  # Where the ingress controller runs: the only source allowed to reach the orchestrator and the front.
+  ingressController:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: ingress-nginx
+    podSelector: {}
+  # Namespaces of the OpenShell workspaces (sandboxes), allowed to reach the memory service.
+  # Empty matchLabels would select every namespace: set the label your OpenShell installation puts on
+  # workspace namespaces.
+  sandboxNamespaces:
+    matchLabels:
+      openshell.io/workspace: "true"
+  # DNS for the egress-restricted memory service.
+  dns:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: kube-system
+    port: 53
+
+# -- ServiceAccounts: one per component, no Role or RoleBinding (no Kubernetes rights), token not mounted.
+serviceAccount:
+  annotations: {}

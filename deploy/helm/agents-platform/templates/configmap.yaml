@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "agents.fullname" . }}-config
+  labels:
+    {{- include "agents.labels" . | nindent 4 }}
+data:
+  {{- $computed := dict
+      "MEMORY_HOST" (include "agents.memoryHost" .)
+      "MEMORY_PUBLIC_URL" (printf "http://%s/mcp" (include "agents.memoryHost" .))
+      "AGENT_IMAGE" (include "agents.image" (dict "ctx" . "name" .Values.images.agent)) }}
+  {{- range $key, $value := .Values.config }}
+  {{- $final := $value }}
+  {{- if and (eq (toString $value) "") (hasKey $computed $key) }}
+  {{- $final = get $computed $key }}
+  {{- end }}
+  {{- if ne (toString $final) "" }}
+  {{ $key }}: {{ toString $final | quote }}
+  {{- end }}
+  {{- end }}
+  {{- range $key, $value := $computed }}
+  {{- if not (hasKey $.Values.config $key) }}
+  {{ $key }}: {{ $value | quote }}
+  {{- end }}
+  {{- end }}

@@ -1,0 +1,104 @@
+{{- $name := printf "%s-orchestrator" (include "agents.fullname" .) }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "agents.labels" . | nindent 4 }}
+    app.kubernetes.io/component: orchestrator
+spec:
+  # One replica: the scheduler holds a Postgres advisory lock (SPEC §6.2).
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "agents.selector" (dict "ctx" . "component" "orchestrator") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "agents.labels" . | nindent 8 }}
+        app.kubernetes.io/component: orchestrator
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        {{- with .Values.orchestrator.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      serviceAccountName: {{ include "agents.fullname" . }}-orchestrator
+      automountServiceAccountToken: false
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        {{- include "agents.podSecurity" . | nindent 8 }}
+      {{- if .Values.orchestrator.migrations }}
+      initContainers:
+        - name: migrations
+          image: {{ include "agents.image" (dict "ctx" . "name" .Values.images.backend) }}
+          imagePullPolicy: {{ .Values.images.pullPolicy }}
+          command: ["alembic", "upgrade", "head"]
+          {{- include "agents.backendEnv" . | nindent 10 }}
+          securityContext:
+            {{- include "agents.containerSecurity" . | nindent 12 }}
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            {{- toYaml .Values.orchestrator.resources | nindent 12 }}
+      {{- end }}
+      containers:
+        - name: orchestrator
+          image: {{ include "agents.image" (dict "ctx" . "name" .Values.images.backend) }}
+          imagePullPolicy: {{ .Values.images.pullPolicy }}
+          {{- include "agents.backendEnv" . | nindent 10 }}
+            - name: FORWARDED_ALLOW_IPS
+              value: {{ .Values.orchestrator.forwardedAllowIps | quote }}
+          ports:
+            - name: http
+              containerPort: 8000
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 20
+          readinessProbe:
+            httpGet: {path: /readyz, port: http}
+            periodSeconds: 10
+          securityContext:
+            {{- include "agents.containerSecurity" . | nindent 12 }}
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            {{- toYaml .Values.orchestrator.resources | nindent 12 }}
+      volumes:
+        {{- include "agents.tmpVolume" . | nindent 8 }}
+      {{- with .Values.orchestrator.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.orchestrator.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.orchestrator.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "agents.fullname" . }}
+  labels:
+    {{- include "agents.labels" . | nindent 4 }}
+    app.kubernetes.io/component: orchestrator
+spec:
+  selector:
+    {{- include "agents.selector" (dict "ctx" . "component" "orchestrator") | nindent 4 }}
+  ports:
+    - name: http
+      port: {{ .Values.orchestrator.service.port }}
+      targetPort: http

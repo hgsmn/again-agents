@@ -49,6 +49,9 @@ from app.runtime.ports import SandboxRuntime, SandboxSpec, SandboxState
 logger = logging.getLogger(__name__)
 
 DEFAULT_TIMEOUT_MINUTES = 60
+SEED_AGENT_IMAGE = (
+    "agents-platform/agent:dev"  # image of the global `worker` profile (migration 0002)
+)
 MAX_DETAIL_LENGTH = 500
 TERMINAL_RUN_STATUSES = (RunStatus.succeeded, RunStatus.failed, RunStatus.lost, RunStatus.timeout)
 DELETABLE_TASK_STATUSES = (TaskStatus.review, TaskStatus.done, TaskStatus.cancelled)
@@ -275,7 +278,11 @@ class Scheduler:
         return SandboxSpec(
             name=run.sandbox_name,
             workspace=run.workspace,
-            image=profile.image,
+            image=(
+                settings.agent_image
+                if settings.agent_image and profile.image == SEED_AGENT_IMAGE
+                else profile.image
+            ),
             command=list(profile.command),
             env=env,
             providers=providers,

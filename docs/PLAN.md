@@ -212,7 +212,7 @@ GitHub testée avec des fakes. M9 (OpenShell réel) et M10 (déploiement) vienne
   à chaque push sur `main` et sur tag, avec `docker/build-push-action`.
   *Acceptation* : YAML valide ; noms d'images cohérents avec le chart.
 
-- [ ] **T32 — Chart Helm** (`deploy/helm/agents-platform`)
+- [x] **T32 — Chart Helm** (`deploy/helm/agents-platform`)
   Deployments orchestrateur (1 réplica, migrations en initContainer), service de mémoire (`agents-memory`) et front ;
   Services, Ingress optionnel, Secret référencé (pas créé), ConfigMap des variables non secrètes, NetworkPolicies
   (SPEC §10.6 pour la mémoire ; orchestrateur joignable depuis l'ingress uniquement), ServiceAccounts sans droits Kubernetes ;

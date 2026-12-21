@@ -129,3 +129,20 @@ def test_log_context_is_reset() -> None:
     with log_context(task_id="t-1"):
         pass
     assert "task_id" not in json.loads(JsonFormatter().format(record))
+
+
+@pytest.mark.parametrize(
+    "uri",
+    [
+        "postgresql://agents:pw@agents-pg-cluster-rw:5432/agents",
+        "postgres://agents:pw@agents-pg-cluster-rw:5432/agents",
+        "postgresql+asyncpg://agents:pw@agents-pg-cluster-rw:5432/agents",
+    ],
+)
+def test_database_url_from_the_cnpg_secret_uses_asyncpg(uri: str) -> None:
+    settings = Settings(env="test", database_url=uri, test_database_url=uri)
+    expected = "postgresql+asyncpg://agents:pw@agents-pg-cluster-rw:5432/agents"
+    assert settings.database_url is not None and settings.test_database_url is not None
+    assert settings.database_url.get_secret_value() == expected
+    assert settings.test_database_url.get_secret_value() == expected
+    assert "pw" not in repr(settings)

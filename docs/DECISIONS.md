@@ -373,3 +373,23 @@ Applique-les sans attendre de validation ; elles sont faciles à changer ensuite
   l'erreur gRPC d'origine (elle peut citer une requête qui porte un secret). `landlock.compatibility` est vérifiée.
   Limite connue : reconfigurer le refresh GitHub (à chaque provisionnement, donc à l'ajout d'un dépôt) ouvre une
   nouvelle époque et retire leur jeton aux sandboxes en cours du projet.
+- **2026-12-21, T32** — Chart `deploy/helm/agents-platform` : orchestrateur (1 réplica, stratégie `Recreate`, migrations
+  en initContainer), mémoire (Service `agents-memory`, port 80 → 8001), front ; un ConfigMap pour les variables non
+  secrètes (`config:` de `values.yaml`, toute variable de `config.py` peut y être ajoutée), `MEMORY_HOST`,
+  `MEMORY_PUBLIC_URL` et `AGENT_IMAGE` calculés s'ils sont vides. Le chart ne crée aucun Secret :
+  `DATABASE_URL` vient de `database.existingSecret` (clé `uri` du Secret CNPG) et les autres secrets d'un Secret
+  facultatif lu en `envFrom`. Le backend accepte désormais `postgresql://` et passe lui-même au pilote asyncpg.
+  Ingress facultatif sur un seul hôte : `/api` (API et webhook GitHub) vers l'orchestrateur, le reste vers le front.
+- **2026-12-21, T32** — NetworkPolicies : orchestrateur et front joignables depuis le contrôleur d'ingress seulement
+  (`networkPolicy.ingressController`, défaut namespace `ingress-nginx`), sortie libre pour l'orchestrateur (GitHub,
+  OpenShell, LiteLLM, IdP). Mémoire : entrée depuis les namespaces des workspaces OpenShell
+  (`networkPolicy.sandboxNamespaces`, label à adapter à l'installation OpenShell) et depuis le namespace de la
+  plateforme, sortie vers les pods PostgreSQL (`cnpg.io/cluster`) et le DNS seulement. Trois ServiceAccounts sans
+  Role ni jeton monté. Conteneurs non root, `seccomp` par défaut, capacités retirées, racine en lecture seule pour le
+  backend (emptyDir sur `/tmp`) ; pas pour le front (le script `vite-envs` réécrit les fichiers au démarrage).
+  `FORWARDED_ALLOW_IPS=*` : seul l'ingress peut joindre l'orchestrateur.
+- **2026-12-21, T32** — `AGENT_IMAGE` (nouvelle variable) : la migration de seed met l'image factice
+  `agents-platform/agent:dev` au profil `worker` global ; quand `AGENT_IMAGE` est défini, il remplace cette image et
+  seulement elle (un profil avec sa propre image la garde). Helm n'était pas installé : compilé depuis les sources
+  (`go install helm.sh/helm/v3/cmd/helm@v3.22.2`, `get.helm.sh` inaccessible). La CI installe helm
+  (`azure/setup-helm`) et lance `make helm-check`.

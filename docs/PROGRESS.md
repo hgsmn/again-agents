@@ -283,3 +283,13 @@
 - Fait : `.github/workflows/images.yml` (push sur `main` et tags `v*`, `docker/build-push-action`), tests dans
   `tests/test_ci_workflow.py` (déclencheurs, matrice, contextes existants, noms d'images). actionlint : aucune erreur.
 - Reste : premier passage réel sur GitHub (les images n'existent pas tant que les commits ne sont pas poussés).
+
+## 2026-12-21 — T32 Chart Helm
+
+- Fait : `deploy/helm/agents-platform` (Deployments orchestrateur, mémoire et front, Services, Ingress facultatif,
+  ConfigMap, NetworkPolicies, ServiceAccounts sans droits, Secrets seulement référencés). `values.yaml` commenté.
+- Backend : `DATABASE_URL` accepte l'URI du Secret CNPG telle quelle, `AGENT_IMAGE` remplace l'image de seed du profil
+  `worker`. CI : helm installé, `make helm-check` lancé.
+- Vérifié : `make helm-check` (lint + template), kubeconform strict sur le rendu (14 ressources valides),
+  `tests/test_helm_chart.py` (rendu, sécurité, secrets, NetworkPolicies, noms d'images = CI).
+- Outil : helm 3.22.2 compilé avec `go install` dans `~/.local/bin` (pas d'accès à `get.helm.sh`).

@@ -43,6 +43,10 @@ jobs:
       - name: Lint
         working-directory: backend
         run: uv run ruff check . && uv run ruff format --check . && uv run mypy
+      # helm renders the chart in tests/test_helm_chart.py and runs make helm-check.
+      - uses: azure/setup-helm@v4
+      - name: Helm chart
+        run: make helm-check
       - name: Test
         run: make test
 
