@@ -207,7 +207,7 @@ GitHub testée avec des fakes. M9 (OpenShell réel) et M10 (déploiement) vienne
   front servi par l'image nginx du starter.
   *Acceptation* : relecture par le sous-agent `reviewer` (pas de build local possible).
 
-- [ ] **T31 — Construction des images en CI**
+- [x] **T31 — Construction des images en CI**
   `.github/workflows/images.yml` : construit et pousse sur `ghcr.io/<owner>/agents-platform-{backend,frontend,agent}`
   à chaque push sur `main` et sur tag, avec `docker/build-push-action`.
   *Acceptation* : YAML valide ; noms d'images cohérents avec le chart.

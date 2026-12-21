@@ -358,3 +358,8 @@ Applique-les sans attendre de validation ; elles sont faciles à changer ensuite
   les migrations (`alembic upgrade head`). Front : Dockerfile du starter inchangé (nginx non root, variables `VITE_`
   lues au démarrage par `vite-envs`) ; le chart route `/api` vers l'orchestrateur. Vérifié sans Docker : hadolint
   (aucune remarque sur l'image backend), `uv sync` de l'image rejoué dans un venv, import des deux apps depuis ce venv.
+- **2026-12-21, T31** — `images.yml` : une matrice de trois images (`backend` avec la racine pour contexte, `frontend`,
+  `agent`), poussées sur `ghcr.io/<owner>/agents-platform-<image>` (nom mis en minuscules par `docker/metadata-action`)
+  avec `GITHUB_TOKEN` (`packages: write`). Tags : `latest` et `main` sur la branche par défaut, `sha-<court>` toujours,
+  `X.Y.Z` et `X.Y` sur un tag `vX.Y.Z`. Cache BuildKit GitHub Actions par image. Pas de build sur les PR (non demandé).
+  Vérifié avec actionlint 1.7.7.

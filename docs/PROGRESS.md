@@ -277,3 +277,9 @@
 - Relu par le sous-agent `reviewer` : rien de bloquant ; remarques appliquées (port 8001 exposé, `HOME=/tmp`, bytecode
   précompilé). `tests/test_images.py` : vérifications statiques (non root, étapes, fichiers copiés, pas de secret).
 - Reste : build réel en CI (T31).
+
+## 2026-12-21 — T31 Construction des images en CI
+
+- Fait : `.github/workflows/images.yml` (push sur `main` et tags `v*`, `docker/build-push-action`), tests dans
+  `tests/test_ci_workflow.py` (déclencheurs, matrice, contextes existants, noms d'images). actionlint : aucune erreur.
+- Reste : premier passage réel sur GitHub (les images n'existent pas tant que les commits ne sont pas poussés).
