@@ -181,6 +181,8 @@ async def test_started_run_and_spec(
     policy = yaml.safe_load(spec.policy_yaml)
     assert "mcporal" not in policy["network_policies"]
     assert policy["network_policies"]["memory"]["endpoints"][0]["port"] == 8001
+    git_endpoint = policy["network_policies"]["git"]["endpoints"][0]
+    assert git_endpoint["credential_binding"] == {"provider": f"proj-{project.slug}-github"}
     kinds = [e.kind for e in await events_of(maker, task)]
     assert TaskEventKind.status_changed in kinds and TaskEventKind.run_started in kinds
     # The reconciler follows the sandbox to `running`.

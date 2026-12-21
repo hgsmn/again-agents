@@ -218,6 +218,7 @@ def test_optional_blocks_omitted_when_hosts_empty() -> None:
         {"agent_binaries": []},
         {"agent_binaries": ["relative/bin"]},
         {"llm_port": 0},
+        {"github_provider": "proj x\n  provider: other"},
     ],
 )
 def test_policy_context_rejects_unsafe_values(overrides: dict[str, Any]) -> None:

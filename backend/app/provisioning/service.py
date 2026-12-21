@@ -294,3 +294,6 @@ class BackgroundProvisioner:
             task.cancel()
         await asyncio.gather(*self._tasks.values(), return_exceptions=True)
         self._tasks.clear()
+        close = getattr(self.service.openshell, "close", None)
+        if callable(close):
+            close()  # gRPC channel of the real OpenShell admin

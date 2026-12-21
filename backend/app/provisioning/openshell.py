@@ -11,10 +11,13 @@ Correspondence (openshell.v1.OpenShell, SDK `openshell` 0.1.13), see docs/DECISI
     of a static profile (`OPENSHELL_PROFILE_*`) with one credential, keyed by the environment
     variable the agent reads. The profile binds the credential to its host: the platform does not
     send `ProviderSpec.host`, the operator writes it in the profile (deploy/openshell/profiles).
-  - GitHub → provider of the GitHub App profile created without credentials (runtime
+  - GitHub → provider of the GitHub App profile (endpointless: the sandbox policy binds it to the
+    task's repository with `credential_binding`) created without credentials (runtime
     credentials), then `ConfigureProviderRefresh(strategy=GITHUB_APP_INSTALLATION)` with the
     installation, repositories and permissions, then `RotateProviderCredential` to mint the first
-    token. The app private key is sent as secret material and kept by the gateway.
+    token, whose status is checked. The app private key is sent as secret material and kept by the
+    gateway. Reconfiguring the refresh (every provisioning, e.g. after a repository is added)
+    starts a new credential epoch: running sandboxes of the project lose their GitHub token.
 
 Requests that carry a secret are never logged and their errors never quote the gateway's message.
 """
@@ -69,6 +72,9 @@ class GrpcOpenShellAdmin:
             github_client_id=settings.github_app_client_id or settings.github_app_id,
             github_private_key=settings.github_app_private_key,
         )
+
+    def close(self) -> None:
+        self.gateway.close()
 
     async def _call(self, operation: str, method: str, request: Any) -> Any:
         try:
@@ -220,10 +226,18 @@ class GrpcOpenShellAdmin:
                 secret_material_keys=["private_key"],
             ),
         )
-        await self._call(
+        response = await self._call(
             "rotate provider credential",
             "RotateProviderCredential",
             openshell_pb2.RotateProviderCredentialRequest(
                 workspace_scope=scope, provider=spec.name, credential_key=key
             ),
         )
+        # The first token is minted now: a refused app key, installation or permission shows here,
+        # not when an agent pushes. `last_error` may quote GitHub's answer: only the code is kept.
+        status = response.status
+        if status.status == "error" or status.failure_code:
+            raise ProvisioningError(
+                "GitHub App token could not be minted by OpenShell "
+                f"({status.failure_code or 'unknown failure'})"
+            )

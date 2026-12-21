@@ -254,6 +254,7 @@ class Scheduler:
                 memory_port=memory_url.port or (443 if memory_url.scheme == "https" else 80),
                 mcp_host=settings.mcporal_host if mcp_enabled else "",
                 mcp_path=f"/{profile.mcp_profile}/**" if profile.mcp_profile else "/**",
+                github_provider=f"proj-{project.slug}-github",
             ),
         )
         env = {

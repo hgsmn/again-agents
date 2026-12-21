@@ -1,7 +1,6 @@
 # Provider profile of the per-project LiteLLM key (proj-<slug>-llm), see docs/OPENSHELL_INTEGRATION.md.
 # Replace litellm.example.org with LITELLM_PUBLIC_HOST before importing:
 #   openshell profile lint -f agents-llm.yaml && openshell profile import --global -f agents-llm.yaml
-# Binaries must match agent-image/ and DEFAULT_AGENT_BINARIES (backend/app/runtime/policy.py).
 id: agents-llm
 display_name: Agents platform - LiteLLM project key
 description: Per-project LiteLLM virtual key, created by the agents platform
@@ -20,6 +19,8 @@ endpoints:
     enforcement: enforce
     rules:
       - allow: { method: POST, path: "/v1/**" }
+# Binaries that may use the credential: a subset of DEFAULT_AGENT_BINARIES
+# (backend/app/runtime/policy.py), paths of agent-image/.
 binaries:
   - /usr/bin/git
   - /usr/lib/git-core/git-remote-http

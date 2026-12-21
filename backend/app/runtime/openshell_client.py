@@ -129,14 +129,24 @@ async def _run[T](fn: Callable[[], T]) -> T:
 
 
 def _translate[T](operation: str, keep_detail: bool, fn: Callable[[], T]) -> T:
-    import grpc
+    """Run `fn`; gRPC and SDK failures become `OpenShellCallError`.
 
+    The error is raised outside the `except` block so that it keeps no `__context__`: the original
+    exception may quote a request that carries a credential.
+    """
+    import grpc
+    from openshell import SandboxError
+
+    failure: tuple[str, str] | None = None
     try:
         return fn()
     except grpc.RpcError as error:
-        raise OpenShellCallError(
-            operation, _code_name(error), _details(error) if keep_detail else ""
-        ) from None
+        failure = (_code_name(error), _details(error) if keep_detail else "")
+    except SandboxError:
+        # Raised by the SDK before the call, e.g. a failed OAuth client-credentials exchange.
+        failure = ("CLIENT_AUTH", "")
+    assert failure is not None
+    raise OpenShellCallError(operation, *failure)
 
 
 def _code_name(error: grpc.RpcError) -> str:
@@ -180,8 +190,10 @@ _ENDPOINT = {
     "access",
     "rules",
     "allowed_ips",
+    "credential_binding",
 }
 _ALLOW = {"method", "path", "command"}
+_LANDLOCK_COMPATIBILITY = {"", "best_effort", "hard_requirement"}
 _TLS = {"": "NETWORK_TLS_MODE_UNSPECIFIED", "skip": "NETWORK_TLS_MODE_SKIP"}
 _ENFORCEMENT = {
     "": "NETWORK_ENFORCEMENT_MODE_UNSPECIFIED",
@@ -232,6 +244,9 @@ def _endpoint(raw: Any, where: str) -> dict[str, Any]:
         "allowedIps": list(e.get("allowed_ips") or []),
         "rules": [],
     }
+    if "credential_binding" in e:
+        binding = _mapping(e["credential_binding"], f"{where}.credential_binding", {"provider"})
+        out["credentialBinding"] = {"provider": binding.get("provider", "")}
     for i, rule in enumerate(e.get("rules") or []):
         r = _mapping(rule, f"{where}.rules[{i}]", {"allow"})
         allow = _mapping(r.get("allow"), f"{where}.rules[{i}].allow", _ALLOW)
@@ -255,7 +270,11 @@ def policy_to_dict(policy_yaml: str) -> dict[str, Any]:
             "readWrite": list(fs.get("read_write") or []),
         }
     if "landlock" in top:
-        out["landlock"] = dict(_mapping(top["landlock"], "landlock", _LANDLOCK))
+        landlock = _mapping(top["landlock"], "landlock", _LANDLOCK)
+        compatibility = landlock.get("compatibility", "")
+        if compatibility not in _LANDLOCK_COMPATIBILITY:
+            raise PolicyConversionError(f"landlock.compatibility: unknown value {compatibility!r}")
+        out["landlock"] = {"compatibility": compatibility}
     if "process" in top:
         p = _mapping(top["process"], "process", _PROCESS)
         out["process"] = {

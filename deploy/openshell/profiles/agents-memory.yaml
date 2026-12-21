@@ -20,6 +20,8 @@ endpoints:
     rules:
       - allow: { method: POST, path: "/mcp" }
       - allow: { method: GET, path: "/mcp" }
+# Binaries that may use the credential: a subset of DEFAULT_AGENT_BINARIES
+# (backend/app/runtime/policy.py), paths of agent-image/.
 binaries:
   - /usr/bin/git
   - /usr/lib/git-core/git-remote-http

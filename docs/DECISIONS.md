@@ -363,3 +363,13 @@ Applique-les sans attendre de validation ; elles sont faciles à changer ensuite
   avec `GITHUB_TOKEN` (`packages: write`). Tags : `latest` et `main` sur la branche par défaut, `sha-<court>` toujours,
   `X.Y.Z` et `X.Y` sur un tag `vX.Y.Z`. Cache BuildKit GitHub Actions par image. Pas de build sur les PR (non demandé).
   Vérifié avec actionlint 1.7.7.
+- **2026-12-21, T29 (relecture)** — Remplace la phrase « le profil GitHub n'autorise que git smart HTTP… » ci-dessus :
+  les endpoints d'un profil s'ajoutent à la policy de chaque sandbox, ce qui aurait ouvert les autres dépôts du projet
+  (écart à SPEC §6.5). Le profil `agents-github-app` n'a donc **aucun endpoint** ; `worker.yaml.j2` lie le jeton aux
+  endpoints `git` et `github_api` du dépôt de la tâche par `credential_binding: {provider: proj-<slug>-github}`
+  (`PolicyContext.github_provider`, accepté par la conversion). Le premier jeton émis par `RotateProviderCredential`
+  est vérifié (statut `error` ou `failure_code` → projet `error`, sans citer `last_error`). Les erreurs du SDK avant
+  l'appel (échange OAuth) deviennent des erreurs d'appel `CLIENT_AUTH`, et aucune exception ne garde en contexte
+  l'erreur gRPC d'origine (elle peut citer une requête qui porte un secret). `landlock.compatibility` est vérifiée.
+  Limite connue : reconfigurer le refresh GitHub (à chaque provisionnement, donc à l'ajout d'un dépôt) ouvre une
+  nouvelle époque et retire leur jeton aux sandboxes en cours du projet.

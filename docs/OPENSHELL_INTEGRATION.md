@@ -16,7 +16,7 @@ vrais messages protobuf du SDK et remplacent le stub gRPC par un faux.
 | `OpenShellAdmin.ensure_workspace` | `GetWorkspace`, `CreateWorkspace`, `GetCurrentUser`, `AddWorkspaceMember(ADMIN)` | `ALREADY_EXISTS` = succès |
 | `OpenShellAdmin.provider_exists` | `GetProvider` | |
 | `OpenShellAdmin.ensure_provider` (LLM, mémoire, MCPoral) | `CreateProvider`, sinon `UpdateProvider` | une credential, nommée comme la variable lue par l'agent |
-| `OpenShellAdmin.ensure_provider` (GitHub) | `CreateProvider` (sans credential), `ConfigureProviderRefresh(GITHUB_APP_INSTALLATION)`, `RotateProviderCredential` | clé privée de l'App envoyée en `secret_material_keys` |
+| `OpenShellAdmin.ensure_provider` (GitHub) | `CreateProvider` (sans credential), `ConfigureProviderRefresh(GITHUB_APP_INSTALLATION)`, `RotateProviderCredential` (statut vérifié) | clé privée de l'App envoyée en `secret_material_keys` ; profil sans endpoint, lié au dépôt de la tâche par `credential_binding` dans la policy |
 
 Correspondance des phases : `PROVISIONING`, `STARTING`, `UNSPECIFIED` → `creating` ; `READY`, `UNKNOWN`,
 `STOPPING` → `running` ; `COMPLETED` → `succeeded` ; `ERROR` → `failed` ; `STOPPED` → `succeeded` si
@@ -57,6 +57,12 @@ Authentification : `ClientCredentialsAuth` du SDK (`OPENSHELL_OIDC_ISSUER`, `OPE
       résolus par le proxy vers LiteLLM, la mémoire (HTTP en clair sur le port 80 du Service) et GitHub.
       La doc OpenShell indique que l'en-tête `Authorization: Basic` utilisé par git (`gh auth setup-git`)
       est décodé et résolu : à confirmer pour un push.
+- [ ] `credential_binding` accepté pour une credential **rafraîchie** par le gateway (la doc le décrit pour les
+      credentials statiques) ; sinon, repli : profil GitHub avec endpoints, en acceptant que le jeton serve sur
+      tous les dépôts du projet.
+- [ ] Ajout d'un dépôt à un projet : la reconfiguration du refresh GitHub retire leur jeton aux sandboxes en
+      cours ; mesurer l'effet (push refusé → tâche `needs_decision`) et, si besoin, ne reconfigurer que si la
+      liste des dépôts change.
 - [ ] Provider GitHub : `client_id` accepté avec l'identifiant numérique de l'App si `GITHUB_APP_CLIENT_ID`
       est vide ; jeton émis par `RotateProviderCredential` ; mise à jour des dépôts par un nouvel appel à
       `ConfigureProviderRefresh` sur un provider existant.

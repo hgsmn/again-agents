@@ -14,6 +14,7 @@ docs/DECISIONS.md and docs/OPENSHELL_INTEGRATION.md:
 
 from __future__ import annotations
 
+import logging
 from typing import TYPE_CHECKING, Any
 
 from app.runtime.openshell_client import (
@@ -27,6 +28,8 @@ from app.runtime.ports import SandboxRuntimeError, SandboxSpec, SandboxState
 
 if TYPE_CHECKING:
     from app.config import Settings
+
+logger = logging.getLogger(__name__)
 
 LIST_PAGE_SIZE = 100
 MAX_LIST_PAGES = 50
@@ -161,4 +164,9 @@ class OpenShellRuntime:
             token = response.next_page_token
             if not token:
                 break
+        else:
+            logger.warning(
+                "sandbox list truncated",
+                extra={"workspace": workspace, "pages": MAX_LIST_PAGES},
+            )
         return names

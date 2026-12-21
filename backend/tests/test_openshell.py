@@ -149,7 +149,7 @@ def test_worker_policy_converts_to_sandbox_policy() -> None:
         ),
         (
             "version: 1\nnetwork_policies:\n  x:\n    endpoints:\n"
-            "      - host: a.example.org\n        credential_binding: {provider: p}\n",
+            "      - host: a.example.org\n        websocket_credential_rewrite: true\n",
             "unsupported field",
         ),
         ("- not a mapping\n", "expected a mapping"),
@@ -159,6 +159,26 @@ def test_worker_policy_converts_to_sandbox_policy() -> None:
 def test_policy_conversion_rejects_what_it_does_not_know(snippet: str, message: str) -> None:
     with pytest.raises(PolicyConversionError, match=message):
         policy_to_proto(snippet)
+
+
+def test_github_credential_is_bound_to_the_task_repository() -> None:
+    context = PolicyContext(
+        repo_full_name="acme/api-stats",
+        llm_host="litellm.example.org",
+        memory_host="agents-memory.agents-platform.svc",
+        github_provider="proj-api-stats-github",
+    )
+    policy = policy_to_proto(render_policy("worker.yaml.j2", context))
+    for name in ("git", "github_api"):
+        (endpoint,) = policy.network_policies[name].endpoints
+        assert endpoint.credential_binding.provider == "proj-api-stats-github"
+    for name in ("litellm", "memory"):
+        assert not policy.network_policies[name].endpoints[0].HasField("credential_binding")
+
+
+def test_landlock_compatibility_is_checked() -> None:
+    with pytest.raises(PolicyConversionError, match=r"landlock\.compatibility"):
+        policy_to_proto("version: 1\nlandlock:\n  compatibility: maybe\n")
 
 
 def test_ports_list_wins_over_port() -> None:
@@ -373,6 +393,23 @@ async def test_ensure_workspace_failure_is_a_provisioning_error() -> None:
         await admin(stub).ensure_workspace("equipe-demo")
 
 
+async def test_current_user_without_subject_is_an_error() -> None:
+    stub = FakeStub()
+    stub.respond("GetCurrentUser", current_user(""))
+    with pytest.raises(ProvisioningError, match="no subject"):
+        await admin(stub).ensure_workspace("w")
+
+
+async def test_sdk_auth_failures_are_call_errors() -> None:
+    from openshell import SandboxError
+
+    stub = FakeStub()
+    stub.respond("GetSandbox", SandboxError(f"OAuth token exchange failed {SECRET}"))
+    with pytest.raises(SandboxRuntimeError, match="get sandbox failed: CLIENT_AUTH") as info:
+        await OpenShellRuntime(gateway(stub)).get_state("w", "x")
+    assert SECRET not in str(info.value)
+
+
 async def test_provider_exists() -> None:
     stub = FakeStub()
     stub.respond("GetProvider", openshell_pb2.ProviderResponse())
@@ -416,8 +453,14 @@ async def test_provider_errors_never_quote_the_gateway() -> None:
         await admin(stub).ensure_provider("w", spec)
     assert SECRET not in str(info.value)
     assert "INVALID_ARGUMENT" in str(info.value)
-    assert info.value.__cause__ is None and info.value.__context__ is not None
-    assert SECRET not in repr(info.value.__context__)
+    # No exception of the chain quotes the gateway (tracebacks print every level).
+    chain: list[BaseException] = []
+    error: BaseException | None = info.value
+    while error is not None:
+        chain.append(error)
+        error = error.__cause__ or error.__context__
+    assert len(chain) <= 2
+    assert all(SECRET not in str(e) and SECRET not in repr(e) for e in chain)
 
 
 async def test_provider_without_kind_or_credential_is_refused() -> None:
@@ -442,8 +485,17 @@ def github_spec() -> ProviderSpec:
     )
 
 
+def rotated(status: str = "ready", failure_code: str = "") -> Any:
+    return openshell_pb2.RotateProviderCredentialResponse(
+        status=openshell_pb2.ProviderCredentialRefreshStatus(
+            status=status, failure_code=failure_code, last_error=f"github said {SECRET}"
+        )
+    )
+
+
 async def test_github_provider_is_refreshed_by_the_gateway() -> None:
     stub = FakeStub()
+    stub.respond("RotateProviderCredential", rotated())
     await admin(stub).ensure_provider("equipe-demo", github_spec())
     assert [name for name, _, _ in stub.calls] == [
         "CreateProvider",
@@ -474,9 +526,25 @@ async def test_github_provider_is_refreshed_by_the_gateway() -> None:
 async def test_existing_github_provider_gets_its_new_repositories() -> None:
     stub = FakeStub()
     stub.respond("CreateProvider", FakeRpcError(grpc.StatusCode.ALREADY_EXISTS))
+    stub.respond("RotateProviderCredential", rotated())
     await admin(stub).ensure_provider("w", github_spec())
     assert len(stub.requests("ConfigureProviderRefresh")) == 1
     assert stub.requests("UpdateProvider") == []
+
+
+@pytest.mark.parametrize(
+    ("status", "failure_code"), [("error", ""), ("error", "invalid_grant"), ("ready", "denied")]
+)
+async def test_a_github_token_that_cannot_be_minted_fails_provisioning(
+    status: str, failure_code: str
+) -> None:
+    stub = FakeStub()
+    stub.respond("RotateProviderCredential", rotated(status, failure_code))
+    with pytest.raises(ProvisioningError, match="could not be minted") as info:
+        await admin(stub).ensure_provider("w", github_spec())
+    assert SECRET not in str(info.value)  # last_error is never quoted
+    if failure_code:
+        assert failure_code in str(info.value)
 
 
 async def test_github_provider_needs_the_app_credentials() -> None:

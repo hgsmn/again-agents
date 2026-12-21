@@ -3,8 +3,10 @@
 # The gateway mints the token (refresh strategy github_app_installation) restricted to the project's
 # repositories; the agent receives a placeholder in GH_TOKEN. git uses it through HTTP Basic
 # (gh auth setup-git), which the proxy decodes and resolves.
-# Endpoints here also become network rules of every sandbox the provider is attached to: they are
-# limited to what an agent needs (git smart HTTP, PR creation), the token scope limits repositories.
+# The profile declares NO endpoints on purpose: profile endpoints are added to the policy of every
+# sandbox the provider is attached to, and would open the project's other repositories. The sandbox
+# policy (policies/worker.yaml.j2) binds the token to the task's repository with
+# `credential_binding: {provider: proj-<slug>-github}` on its git and GitHub API endpoints.
 # For GitHub Enterprise Server, replace the hosts and token_url (/api/v3/app/installations/...).
 id: agents-github-app
 display_name: Agents platform - GitHub App installation
@@ -37,28 +39,3 @@ credentials:
         - name: permissions
           description: JSON object, contents/pull_requests write, metadata read
           required: true
-endpoints:
-  - host: api.github.com
-    port: 443
-    protocol: rest
-    enforcement: enforce
-    rules:
-      - allow: { method: GET, path: "/repos/**" }
-      - allow: { method: POST, path: "/repos/*/*/pulls" }
-  - host: github.com
-    port: 443
-    protocol: rest
-    enforcement: enforce
-    rules:
-      - allow: { method: GET, path: "/*/*.git/info/refs" }
-      - allow: { method: POST, path: "/*/*.git/git-upload-pack" }
-      - allow: { method: POST, path: "/*/*.git/git-receive-pack" }
-binaries:
-  - /usr/bin/git
-  - /usr/lib/git-core/git-remote-http
-  - /usr/lib/git-core/git-remote-https
-  - /usr/bin/curl
-  - /usr/bin/gh
-  - /usr/bin/node
-  - /usr/local/bin/node
-  - /usr/local/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe

@@ -57,6 +57,8 @@ class PolicyContext(BaseModel):
     git_host: str = "github.com"
     github_api_host: str = "api.github.com"  # empty = block omitted
     package_mirror_host: str = ""  # empty = block omitted
+    # Provider bound to the git and GitHub API endpoints (endpointless profile); empty = none.
+    github_provider: str = ""
     agent_binaries: list[str] = Field(default_factory=lambda: list(DEFAULT_AGENT_BINARIES))
 
     @field_validator("repo_full_name")
@@ -86,6 +88,13 @@ class PolicyContext(BaseModel):
     def _path(cls, value: str) -> str:
         if not _valid_path_glob(value):
             raise ValueError(f"invalid path glob: {value!r}")
+        return value
+
+    @field_validator("github_provider")
+    @classmethod
+    def _provider(cls, value: str) -> str:
+        if value and not _HOST.fullmatch(value):
+            raise ValueError(f"invalid provider name: {value!r}")
         return value
 
     @field_validator("agent_binaries")

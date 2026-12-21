@@ -4,7 +4,8 @@
   Every value is emitted with `tojson` (JSON strings are valid YAML) and validated by
   backend/app/runtime/policy.py before rendering.
   Credentials (LiteLLM key, memory token, GitHub token) are injected by OpenShell providers,
-  never written here.
+  never written here. The GitHub provider's profile has no endpoints: its token is bound to the
+  git and GitHub API endpoints below (`credential_binding`), so it can only reach this repository.
 -#}
 version: 1
 filesystem_policy:
@@ -70,6 +71,10 @@ network_policies:
         port: 443
         protocol: rest
         enforcement: enforce
+{% if github_provider %}
+        credential_binding:
+          provider: {{ github_provider | tojson }}
+{% endif %}
         rules:
           - allow:
               method: GET
@@ -91,6 +96,10 @@ network_policies:
         port: 443
         protocol: rest
         enforcement: enforce
+{% if github_provider %}
+        credential_binding:
+          provider: {{ github_provider | tojson }}
+{% endif %}
         rules:
           - allow:
               method: GET
