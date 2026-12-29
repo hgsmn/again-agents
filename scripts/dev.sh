@@ -24,7 +24,8 @@ uv run uvicorn app.memory_main:app --host 0.0.0.0 --port 8001 &
 pids+=($!)
 
 if [ -f "$ROOT/frontend/package.json" ]; then
-  (cd "$ROOT/frontend" && npm run dev -- --host 0.0.0.0 --port 5173) &
+  # Front in dev auth mode: sends X-Dev-* headers, matching the backend AUTH_MODE=dev.
+  (cd "$ROOT/frontend" && VITE_AUTH_MODE=dev npm run dev -- --host 0.0.0.0 --port 5173) &
   pids+=($!)
 fi
 
