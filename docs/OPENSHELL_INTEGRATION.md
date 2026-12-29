@@ -43,14 +43,16 @@ Authentification : `ClientCredentialsAuth` du SDK (`OPENSHELL_OIDC_ISSUER`, `OPE
    `…_GITHUB`).
 3. Une GitHub App installée sur les dépôts des projets, avec `GITHUB_APP_CLIENT_ID` (ou `GITHUB_APP_ID`) et
    `GITHUB_APP_PRIVATE_KEY` fournis à l'orchestrateur.
-4. L'image d'agent (`agent-image/`) accessible au cluster.
+4. L'image d'agent (`agent-image/`) accessible au cluster. Sur Kubernetes, OpenShell exécute l'agent en 1000:1000 et
+   monte l'espace de travail sur `/sandbox` : l'image utilise ce compte et ce répertoire. Si le gateway règle
+   `sandbox_uid` / `sandbox_gid`, ou sur OpenShift, l'UID n'a pas de compte dans l'image : à tester.
 
 ## Reste à valider sur un vrai cluster
 
 - [ ] Création d'un workspace par un client de service, et adhésion de ce client : rôle de plateforme
       nécessaire ? le créateur est-il déjà membre (l'appel `AddWorkspaceMember` renvoie alors `ALREADY_EXISTS`) ?
 - [ ] La policy convertie par `policy_to_proto` est acceptée telle quelle (validation du gateway, noms des
-      champs, `landlock.compatibility: best_effort`, `process.run_as_user: sandbox` présent dans l'image).
+      champs, `landlock.compatibility: best_effort`, `process.run_as_user: sandbox`).
 - [ ] Les profils importés contribuent leurs endpoints à la policy de chaque sandbox : vérifier que la
       combinaison reste celle attendue (`openshell sandbox get <nom> --policy-only`).
 - [ ] Credentials : placeholders reçus dans `LLM_API_KEY`, `MEMORY_TOKEN`, `MCP_TOKEN`, `GH_TOKEN`,

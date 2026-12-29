@@ -23,7 +23,7 @@ git check-ref-format --branch "${DEFAULT_BRANCH}" >/dev/null 2>&1 || fail "inval
 
 GIT_HOST="${GIT_HOST:-github.com}"
 [[ "${GIT_HOST}" =~ ^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$ ]] || fail "invalid GIT_HOST"
-WORKDIR="${AGENT_WORKDIR:-/workspace}"
+WORKDIR="${AGENT_WORKDIR:-/sandbox}"
 CLAUDE_BIN="${CLAUDE_BIN:-claude}"
 
 # --- git identity and credentials -------------------------------------------------------------

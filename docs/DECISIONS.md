@@ -422,3 +422,7 @@ Applique-les sans attendre de validation ; elles sont faciles à changer ensuite
 - **2026-12-21, audit** — Erreur PostgreSQL de classe 22 (caractère NUL...) → 422 et non 500 ; les textes venus de GitHub
   sont nettoyés au lieu d'être refusés. La `position` d'une nouvelle tâche suit le maximum du projet, tous états confondus
   (remplace la règle de T06), pour qu'une tâche relancée n'ait pas la même position qu'une autre.
+- **2026-12-29, correctif** — Image d'agent alignée sur OpenShell : compte `sandbox` (1000:1000, l'ancien compte `node` de
+  l'image de base renommé) et espace de travail `/sandbox`, au lieu de `agent` (10001) et `/workspace` (T19). D'après la
+  documentation et le code d'OpenShell, Kubernetes ignore `USER`, prend 1000 par défaut et ne monte que `/sandbox` en
+  écriture : le `git clone` aurait échoué. Non vérifié sur un vrai gateway.

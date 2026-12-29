@@ -5,7 +5,6 @@ FROM node:${NODE_VERSION}-bookworm-slim
 
 # Pinned CLI version: bump deliberately, the run script depends on its flags.
 ARG CLAUDE_CODE_VERSION=2.1.352
-ARG AGENT_UID=10001
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
@@ -27,14 +26,18 @@ RUN apt-get update \
 RUN npm install -g --no-fund --no-audit "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" \
  && npm cache clean --force
 
-RUN useradd --create-home --uid "${AGENT_UID}" --shell /bin/bash agent \
- && install -d -o agent -g agent /workspace
+# OpenShell on Kubernetes runs the workload as 1000:1000 by default, whatever USER says, and mounts
+# the only writable workspace on /sandbox. The base image's `node` account already has these ids: it
+# is renamed to `sandbox`, the name used by policies/worker.yaml.j2. No secret here: 0755 is fine.
+RUN groupmod --new-name sandbox node \
+ && usermod --login sandbox --home /sandbox --shell /bin/bash node \
+ && install -d -o sandbox -g sandbox -m 0755 /sandbox
 
 COPY --chmod=0755 run.sh /opt/agent/run.sh
 
-USER agent
-WORKDIR /workspace
-ENV HOME=/home/agent \
+USER sandbox
+WORKDIR /sandbox
+ENV HOME=/sandbox \
     DISABLE_AUTOUPDATER=1 \
     CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
 

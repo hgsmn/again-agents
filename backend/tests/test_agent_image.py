@@ -173,8 +173,25 @@ def test_invalid_input_fails_before_cloning(
 
 def test_dockerfile_has_no_secret_and_runs_as_non_root() -> None:
     content = DOCKERFILE.read_text()
-    assert "\nUSER agent\n" in content
     assert "/opt/agent/run.sh" in content
     # No variable named like a credential is assigned in the image (ARG/ENV/RUN).
     assert not re.search(r"\b\w*(KEY|TOKEN|PASSWORD|SECRET)\w*=", content, re.IGNORECASE)
     assert os.access(RUN_SH, os.X_OK)
+
+
+def test_image_identity_and_workspace_match_openshell() -> None:
+    """On Kubernetes, OpenShell runs the workload as UID 1000 and only /sandbox is writable."""
+    content = DOCKERFILE.read_text()
+    policy = (ROOT / "policies" / "worker.yaml.j2").read_text()
+    assert "run_as_user: sandbox\n" in policy
+    assert "run_as_group: sandbox\n" in policy
+    assert "include_workdir: true\n" in policy
+    # The `node` account of the base image (1000:1000) becomes `sandbox`.
+    assert "groupmod --new-name sandbox node" in content
+    assert "usermod --login sandbox --home /sandbox" in content
+    assert "\nUSER sandbox\n" in content
+    assert "\nWORKDIR /sandbox\n" in content
+    assert "HOME=/sandbox" in content
+    assert 'WORKDIR="${AGENT_WORKDIR:-/sandbox}"' in RUN_SH.read_text()
+    for stale in ("/workspace", "/home/agent"):
+        assert stale not in content + RUN_SH.read_text()
