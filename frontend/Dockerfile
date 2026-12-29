@@ -5,7 +5,8 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-RUN npm run build
+# The postinstall of `npm ci` ran without vite.config.ts and skipped this: tsc needs these types.
+RUN npx vite-envs update-types && npm run build
 
 # production environment
 FROM nginxinc/nginx-unprivileged:1.31-alpine

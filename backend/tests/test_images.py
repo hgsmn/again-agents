@@ -84,3 +84,11 @@ def test_frontend_image_is_the_starter_nginx_running_as_non_root() -> None:
     assert froms[-1].startswith("nginxinc/nginx-unprivileged")
     users = [args for keyword, args in steps if keyword == "USER"]
     assert users[-1] not in ("root", "0")
+
+
+def test_frontend_types_are_generated_before_the_build() -> None:
+    """`npm ci` runs before the sources are copied, so its postinstall generates no types."""
+    steps = instructions(FRONTEND_DOCKERFILE)
+    build = next(args for _, args in steps if "npm run build" in args)
+    assert build.index("vite-envs update-types") < build.index("npm run build")
+    assert steps.index(("COPY", ". .")) < steps.index(("RUN", build))
